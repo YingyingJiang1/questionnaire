@@ -1,28 +1,33 @@
 
-    @Override
-    public Map.Entry<T, ProfilingInfo> build(Object data) {
-        List list = (List) data;
-        if (list == null|| list.isEmpty()) return null;
-        if (list.get(0) instanceof KeyValue) { // RESP3
-            Object resultsData = null, profileData = null;
-            for (KeyValue keyValue : (List<KeyValue>) data) {
-                String keyStr = BuilderFactory.STRING.build(keyValue.getKey());
-                switch(keyStr) {
-                    case PROFILE_STR_REDIS7: case PROFILE_STR_REDIS8:
-                    profileData = keyValue.getValue();
-                    break;
-                               case RESULTS_STR_REDIS7:
-                    resultsData = data;
-                    break;
-                               case RESULTS_STR_REDIS8:
-                    resultsData = keyValue.getValue();
-                    break;
-                }
-            }
-            assert resultsData != null: "Could not detect Results data.";
-            assert profileData != null: "Could not detect Profile data.";
-            return KeyValue.of(resultsBuilder.build(resultsData), ProfilingInfo.PROFILING_INFO_BUILDER.build(profileData));
-        }
-        return KeyValue.of(resultsBuilder.build(list.get(0)), ProfilingInfo.PROFILING_INFO_BUILDER.build(list.get(1)));
+    public static void drawPlayException(TableElement table,ObjectVO throwableVO) {
+        // 执行失败:输出失败状态
+    table.row("IS-RETURN", "" + false);
+    table.row("IS-EXCEPTION", "" + true);
+
+        // 执行失败:输出失败异常信息
+    Throwable cause;
+
+    Throwable t = (Throwable) throwableVO.getObject();
+    if (t instanceof InvocationTargetException) {
+        cause = t.getCause();
+    } else {
+      cause = t;
+    }
+
+    if (throwableVO.needExpand()) {
+        table.row("THROW-EXCEPTION", new ObjectView(cause, throwableVO.expandOrDefault()).draw());
+    } else {
+      StringWriter stringWriter = new StringWriter();
+
+      PrintWriter printWriter = new PrintWriter(stringWriter);
+      try {
+        cause.printStackTrace(printWriter);
+        table.row("THROW-EXCEPTION", stringWriter.toString());
+      }
+
+finally {
+               printWriter.close();
+      }
+    }
     }
 

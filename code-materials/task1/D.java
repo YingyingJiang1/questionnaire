@@ -1,41 +1,19 @@
 
-@Override
-public Map.Entry<T, ProfilingInfo> build(Object data) {
-    List list = (List) data;
-    if (list == null || list.isEmpty()) {
-        return null;
-    }
+public static void drawPlayException(TableElement table, ObjectVO throwableVO) {
+    table.row("IS-RETURN", "false");
+    table.row("IS-EXCEPTION", "true");
 
-    if (list.get(0) instanceof KeyValue) {
-        Object resultsData = null;
-        Object profileData = null;
+    Throwable cause = (throwableVO.getObject() instanceof InvocationTargetException) 
+        ? ((Throwable) throwableVO.getObject()).getCause() 
+        : (Throwable) throwableVO.getObject();
 
-        for (KeyValue keyValue : (List<KeyValue>) data) {
-            String keyStr = BuilderFactory.STRING.build(keyValue.getKey());
-            switch (keyStr) {
-                case PROFILE_STR_REDIS7:
-                case PROFILE_STR_REDIS8:
-                    profileData = keyValue.getValue();
-                    break;
-                case RESULTS_STR_REDIS7:
-                    resultsData = data;
-                    break;
-                case RESULTS_STR_REDIS8:
-                    resultsData = keyValue.getValue();
-                    break;
-            }
+    if (throwableVO.needExpand()) {
+        table.row("THROW-EXCEPTION", new ObjectView(cause, throwableVO.expandOrDefault()).draw());
+    } else {
+        StringWriter stringWriter = new StringWriter();
+        try (PrintWriter printWriter = new PrintWriter(stringWriter)) {
+            cause.printStackTrace(printWriter);
+            table.row("THROW-EXCEPTION", stringWriter.toString());
         }
-
-        assert resultsData != null : "Could not detect Results data.";
-        assert profileData != null : "Could not detect Profile data.";
-        return KeyValue.of(
-            resultsBuilder.build(resultsData),
-            ProfilingInfo.PROFILING_INFO_BUILDER.build(profileData)
-        );
     }
-
-    return KeyValue.of(
-        resultsBuilder.build(list.get(0)),
-        ProfilingInfo.PROFILING_INFO_BUILDER.build(list.get(1))
-    );
 }

@@ -1,6 +1,13 @@
 import os
 import shutil
 import json
+    
+import re
+from urllib.parse import urlparse, parse_qs, urlencode, urlunparse
+import math
+import random
+from typing import List, Dict
+import csv
 
 
 def modify_code_structure():
@@ -36,10 +43,6 @@ def modify_code_structure():
         for file in required_files:
             src_file = os.path.join(d, file)
             dst_file = os.path.join(task_path, file)
-            # 文件名冲突处理
-            if os.path.exists(dst_file):
-                base, ext = os.path.splitext(file)
-                dst_file = os.path.join(task_path, f"{base}_{os.path.basename(d)}{ext}")
             shutil.copy2(src_file, dst_file)
 
     # 导出映射文件
@@ -49,35 +52,129 @@ def modify_code_structure():
 
     print(f"转换完成！仅处理包含完整 Target + A-F 的目录。映射已保存到 {mapping_file}")
     
-    
-def generate_questionnaire(task_count: int, template_path: str, output_path: str):
+
+
+user_preference = """
+您的编程经验[单选题](提示：您可以从格式，语法和语义风格三个方面衡量。)
+初级（＜1年）
+中级（1-3年）
+高级（＞ 3年）
+
+您比较关注哪方面的代码风格？[多选题]
+格式/Formatting（缩进，空格，换行等）
+语句和结构 / Code Structure（控制流语句和表达式的习惯，语言特性等）
+注释/Comments （是否存在、是否清晰，一致性等）
+命名/Naming （变量、函数、类名命名是否有意义、一致）
+代码重复 / Code Duplication（是否避免重复代码）
+函数设计（长度，单一职责等）
+其他____
+"""
+
+def generate_questionnaire(task_ids: list[int], template_path: str, output_path: str):
+    """
+    根据模板生成包含多个任务的问题组，每个任务的 task 参数自动替换。
+    先匹配 URL 链接，再修改链接里的 task 参数，每个任务之间添加分页符。
+    """
     # 读取模板
     with open(template_path, "r", encoding="utf-8") as f:
         template = f.read()
 
+    # 匹配 URL 链接的正则
+    url_pattern = re.compile(r"https?://[^\s\]\)]+")  # 匹配 http:// 或 https:// 直到空格或 ] ) 结束
+
     result = []
-    for i in range(1, task_count + 1):
-        task_name = f"task{i}"
-        task_text = template.replace("{task}", task_name)
+    for id in task_ids:
+        task_name = f"task{id}"
+
+        def replace_url(match):
+            url = match.group(0)
+            # 解析 URL
+            parsed = urlparse(url)
+            query = parse_qs(parsed.query)
+            # 替换 task 参数
+            query['task'] = [task_name]
+            # 生成新的 query
+            new_query = urlencode(query, doseq=True)
+            # 重组 URL
+            new_url = urlunparse(parsed._replace(query=new_query))
+            return new_url
+
+        # 替换模板中所有 URL 的 task 参数
+        task_text = url_pattern.sub(replace_url, template)
         result.append(task_text)
 
         # 不是最后一个任务才加分页
-        if i < task_count:
+        if id != task_ids[-1]:
             result.append("\n\n===分页===\n\n")
 
     output_text = "".join(result)
 
     # 写入输出文件
     with open(output_path, "w", encoding="utf-8") as f:
+        f.write("代码风格相似度调查\n\n")
+        f.write(user_preference)
+        f.write("\n\n===分页===\n\n")
         f.write(output_text)
 
-    print(f"✅ 已生成 {task_count} 个任务到 {output_path}")
+    print(f"✅ 已生成 {len(task_ids)} 个任务到 {output_path}")
+    
 
 
+
+def split_tasks_random(n: int, m: int) -> dict[int, list[int]]:
+    tasks = list(range(1, n + 1))
+    random.shuffle(tasks)
+
+    # 计算问卷总数
+    k = math.ceil(n / m)
+    result = {i: [] for i in range(1, k + 1)}
+
+    # 先平均分配
+    base = n // k
+    extra = n % k
+
+    start = 0
+    for i in range(1, k + 1):
+        size = base + (1 if i <= extra else 0)
+        result[i] = tasks[start:start+size]
+        start += size
+
+    return result
+
+
+def generate_all_questionnaires(n: int, m: int, template_path: str, output_dir: str = "./questionnaires", mapping_file: str = "mapping.csv"):
+    """
+    生成 m 份问卷，并保存映射关系（合并形式）
+    """
+    os.makedirs(output_dir, exist_ok=True)
+
+    # 任务分配
+    assignments = split_tasks_random(n, m)
+
+    # 逐份问卷生成
+    for qid, task_ids in assignments.items():
+        filename = os.path.join(output_dir, f"代码风格相似度调查{qid}.txt")
+        generate_questionnaire(task_ids, template_path, filename)
+
+    # 保存合并后的映射关系 CSV
+    mapping_path = os.path.join(output_dir, mapping_file)
+    with open(mapping_path, "w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["问卷编号", "任务IDs"])
+        for qid, task_ids in assignments.items():
+            tids_str = ",".join(map(str, sorted(task_ids)))
+            writer.writerow([qid, tids_str])
+
+    print(f"✅ 已生成 {len(assignments)} 份问卷到 {output_dir}，任务映射已保存到 {mapping_path}")
+    return assignments
+
+# 示例
 if __name__ == "__main__":
-    task_count = 10  # 可以改成任意数量
-    template_file = "template.txt"      # 模板文件路径
-    output_file = "questionnaire.txt"   # 输出文件路径
+    modify_code_structure()
+    
+    n = 48  # 任务数
+    m = 4   # 问卷份数
+    template_path = "template.txt"  # 你的问卷模板
+    generate_all_questionnaires(n, m, template_path)
 
-    generate_questionnaire(task_count, template_file, output_file)
 

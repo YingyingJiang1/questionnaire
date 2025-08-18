@@ -1,11 +1,11 @@
 请选择与代码片段“Target”代码风格最相似的选项。如果无法确定更相似的选项请选择“不确定”。\
-[点击查看代码](https://questionnaire-2ca99e.gitlab.io/index.html?task=task1&view=1)[单选题][必答](提示：您可以从格式，语法和语义风格三个方面衡量。)
+[点击查看代码](https://questionnaire-64e0bc.gitlab.io/index.html?task=task1&view=1)[单选题][必答](提示：您可以从格式，语法和语义风格三个方面衡量。)
 A
 B
 不确定
 
 **请衡量A-E代码片段与Target代码片段在不同风格类别上的相似度，回答下面的3个问题。**\
-[**点击查看代码**](https://questionnaire-2ca99e.gitlab.io/index.html?task=task1&view=2)[段落说明][选答]
+[**点击查看代码**](https://questionnaire-64e0bc.gitlab.io/index.html?task=task1&view=2)[段落说明][选答]
 
 请为A-E代码片段与Target代码片段之间的**格式风格相似度**进行打分。[矩阵单选题][必答](格式包括但不限于：缩进，空格，换行，空行，{}放置方式，注释位置)
 1\

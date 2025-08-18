@@ -1,27 +1,26 @@
-    @Override
-    public void draw(CommandProcess process, JvmModel result) {
-        TableElement table = new TableElement(2, 5).leftCellPadding(1).rightCellPadding(1);
-
-        for (Map.Entry<String, List<JvmItemVO>> entry : result.getJvmInfo().entrySet()) {
-            String group = entry.getKey();
-            List<JvmItemVO> items = entry.getValue();
-
-            table.row(true, label(group).style(Decoration.bold.bold()));
-            for (JvmItemVO item : items) {
-                String valueStr;
-                if (item.getValue() instanceof Map && item.getName().endsWith("MEMORY-USAGE")) {
-                    valueStr = renderMemoryUsage((Map<String, Object>) item.getValue());
-                } else {
-                    valueStr = renderItemValue(item.getValue());
+    private static String extractBasicHeader(String emlContent, String headerName) {
+        try {
+            String[] lines = emlContent.split("\r?\n");
+            for (int i = 0; i < lines.length; i++) {
+                String line = lines[i];
+                if (line.toLowerCase().startsWith(headerName.toLowerCase())) {
+                    StringBuilder value =
+                            new StringBuilder(line.substring(headerName.length()).trim());
+                    // Handle multi-line headers
+                    for (int j = i + 1; j < lines.length; j++) {
+                        if (lines[j].startsWith(" ") || lines[j].startsWith("\t")) {
+                            value.append(" ").append(lines[j].trim());
+                        } else {
+                            break;
+                        }
+                    }
+                    // Apply MIME header decoding
+                    return safeMimeDecode(value.toString());
                 }
-                if (item.getDesc() != null) {
-                    table.row(item.getName() + "\n[" + item.getDesc() + "]", valueStr);
-                } else {
-                    table.row(item.getName(), valueStr);
-                }
+                if (line.trim().isEmpty()) break;
             }
-            table.row("", "");
+        } catch (RuntimeException e) {
+            log.warn("Error extracting header '{}': {}", headerName, e.getMessage());
         }
-
-        process.write(RenderUtil.render(table, process.width()));
+        return "";
     }

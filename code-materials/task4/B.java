@@ -1,21 +1,38 @@
-  @Override
-  public void draw(CommandProcess process, JvmModel result) {
+  private static String extractBasicHeader(String emlContent, String headerName) {
+    try {
+      String[] lines = emlContent.split("\r?\n");
+      int i = 0; 
+      while (i < lines.length) { 
+        String line = lines[i];
+        if (line.toLowerCase().startsWith(headerName.toLowerCase())) {
 
-    TableElement table = new TableElement(2, 5).leftCellPadding(1).rightCellPadding(1);
+          StringBuilder value = new StringBuilder(line.substring(headerName.length()).trim());
 
-    for (Map.Entry<String, List<JvmItemVO>> entry : result.getJvmInfo().entrySet()) {
-      String group = entry.getKey();
-      List<JvmItemVO> items = entry.getValue();
-
-      table.row(true, label(group).style(Decoration.bold.bold()));
-      for (JvmItemVO item : items) {
-        String valueStr = item.getValue() instanceof Map && item.getName().endsWith("MEMORY-USAGE") ? renderMemoryUsage((Map<String, Object>) item.getValue()) : renderItemValue(item.getValue()); if (item.getDesc() != null) {
-          table.row(item.getName() + "\n[" + item.getDesc() + "]", valueStr);
-        } else {
-          table.row(item.getName(), valueStr);
+          // Handle multi-line headers
+          int j = i + 1; 
+          while (j < lines.length) { 
+            if (lines[j].startsWith(" ") || lines[j].startsWith("\t")) {
+              value.append(" ").append(lines[j].trim());
+            } else {
+              break;
+            }
+            j++;
+          } 
+          return safeMimeDecode(value.toString());
         }
-      }
-      table.row("", "");
+
+        if (line.trim().isEmpty()) {
+          break;
+        }
+        i++;
+      } 
+
+    } catch (RuntimeException e) {
+
+      log.warn("Error extracting header '{}': {}", headerName, e.getMessage());
+
     }
-    process.write(RenderUtil.render(table, process.width()));
+
+    return "";
+
   }

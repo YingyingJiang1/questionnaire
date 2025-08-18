@@ -1,35 +1,28 @@
 
-    private synchronized LogEntry readNextEntry() {
-        try {
-            try {
-                while (true) {
-                    String line = in.readLine();
-                    if (line == null) {
-                        break;
-                    }
-                    Matcher m = src.timep.matcher(line);
-                    if (m.lookingAt()) {
-                        if (buf.length() > 0) {
-                            LogEntry e = new Log4JEntry(src.timestampFromText(dateformat, buf), src.getServerId(), buf);
-                            buf = line;
-                            return e;
-                        }
-                        buf = line;
-                    } else if (buf.length() > 0) {
-                        buf += line + "\n";
-                    }
-                }
-            } catch (EOFException eof) {
-                // ignore, we've simply come to the end of the file
-            }
-            if (buf.length() > 0) {
-                LogEntry e = new Log4JEntry(src.timestampFromText(dateformat, buf), src.getServerId(), buf);
-                buf = "";
-                return e;
-            }
-        } catch (Exception e) {
-            LOG.error("Error reading next entry in file (" + src.file + "): " + e);
-            return null;
+  @Override
+  public void draw(CommandProcess process, JvmModel result) {
+    TableElement table = new TableElement(2, 5).leftCellPadding(1).rightCellPadding(1);
+
+    for (Map.Entry<String, List<JvmItemVO>> entry : result.getJvmInfo().entrySet()) {
+      String group = entry.getKey();
+      List<JvmItemVO> items = entry.getValue();
+
+      table.row(true, label(group).style(Decoration.bold.bold()));
+      for (JvmItemVO item : items) {
+        String valueStr;
+        if (item.getValue() instanceof Map && item.getName().endsWith("MEMORY-USAGE")) {
+          valueStr = renderMemoryUsage((Map<String, Object>) item.getValue());
+        } else {
+          valueStr = renderItemValue(item.getValue());
         }
-        return null;
+        if (item.getDesc() != null) {
+          table.row(item.getName() + "\n[" + item.getDesc() + "]", valueStr);
+        } else {
+          table.row(item.getName(), valueStr);
+        }
+      }
+      table.row("", "");
     }
+
+    process.write(RenderUtil.render(table, process.width()));
+  }

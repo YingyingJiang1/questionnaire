@@ -16,8 +16,9 @@ if (!taskName || !view || !['1', '2'].includes(view)) {
 }
 
 // 修改标题显示：首字母大写 + Q + view
+question = view == '1' ? 'Q1' : 'Q2-4';
 document.getElementById('task-title').innerText =
-  taskName.toString()[0].toUpperCase() + taskName.toString().slice(1) + ": Q" + view;
+  taskName.toString()[0].toUpperCase() + taskName.toString().slice(1) + ": " + question;
 
 const filesViewMap = {
   '1': ['Target.java', 'A.java', 'B.java'],

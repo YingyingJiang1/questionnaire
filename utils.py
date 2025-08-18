@@ -70,7 +70,7 @@ user_preference = """
 其他____
 """
 
-def generate_questionnaire(task_ids: list[int], template_path: str, output_path: str):
+def generate_questionnaire(questionnaire_id, task_ids: list[int], template_path: str, output_path: str):
     """
     根据模板生成包含多个任务的问题组，每个任务的 task 参数自动替换。
     先匹配 URL 链接，再修改链接里的 task 参数，每个任务之间添加分页符。
@@ -111,7 +111,8 @@ def generate_questionnaire(task_ids: list[int], template_path: str, output_path:
 
     # 写入输出文件
     with open(output_path, "w", encoding="utf-8") as f:
-        f.write("代码风格相似度调查\n\n")
+        f.write(f"代码风格相似度调查{questionnaire_id}\n\n")
+        f.write("问卷共有5页，一共18道问题\n")
         f.write(user_preference)
         f.write("\n\n===分页===\n\n")
         f.write(output_text)
@@ -154,7 +155,7 @@ def generate_all_questionnaires(n: int, m: int, template_path: str, output_dir: 
     # 逐份问卷生成
     for qid, task_ids in assignments.items():
         filename = os.path.join(output_dir, f"代码风格相似度调查{qid}.txt")
-        generate_questionnaire(task_ids, template_path, filename)
+        generate_questionnaire(qid, task_ids, template_path, filename)
 
     # 保存合并后的映射关系 CSV
     mapping_path = os.path.join(output_dir, mapping_file)
@@ -170,7 +171,7 @@ def generate_all_questionnaires(n: int, m: int, template_path: str, output_dir: 
 
 # 示例
 if __name__ == "__main__":
-    modify_code_structure()
+    # modify_code_structure()
     
     n = 48  # 任务数
     m = 4   # 问卷份数

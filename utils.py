@@ -55,7 +55,7 @@ def modify_code_structure():
 
 
 user_preference = """
-您的编程经验[单选题](提示：您可以从格式，语法和语义风格三个方面衡量。)
+您的编程经验[单选题]
 初级（＜1年）
 中级（1-3年）
 高级（＞ 3年）
@@ -101,6 +101,7 @@ def generate_questionnaire(questionnaire_id, task_ids: list[int], template_path:
 
         # 替换模板中所有 URL 的 task 参数
         task_text = url_pattern.sub(replace_url, template)
+        task_text = f"**Task{id}**[段落说明]\n\n" + task_text
         result.append(task_text)
 
         # 不是最后一个任务才加分页

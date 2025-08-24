@@ -34,21 +34,28 @@ header#task-title {
   font-size: 20px;
 }
 
-
+/* 按钮组容器 */
 .file-buttons {
   display: flex;
-  gap: 4px;
-  margin-bottom: 4px;
+  gap: 8px;           /* 按钮间距 */
+  margin-bottom: 8px;
+  justify-content: flex-start;
 }
 
+/* 所有按钮保持一样大小，并放大字体 */
 .file-buttons button {
-  padding: 4px 8px;
+  flex: 1;             /* 平均分配空间，保证大小一致 */
+  padding: 8px 12px;   /* 按钮内边距增大 */
+  font-size: 20pt;     /* 按钮字体增大 */
   border: none;
   cursor: pointer;
   background-color: #555;
   color: white;
-  border-radius: 3px;
+  border-radius: 4px;
+  text-align: center;
+  white-space: nowrap;
 }
+
 
 .file-buttons button.active {
   background-color: #ff9800;

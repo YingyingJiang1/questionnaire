@@ -34,6 +34,28 @@ header#task-title {
   font-size: 20px;
 }
 
+
+.file-buttons {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.file-buttons button {
+  padding: 4px 8px;
+  border: none;
+  cursor: pointer;
+  background-color: #555;
+  color: white;
+  border-radius: 3px;
+}
+
+.file-buttons button.active {
+  background-color: #ff9800;
+  color: black;
+}
+
+
 .code-header {
   flex-shrink: 0;
   padding: 5px 10px;
@@ -41,6 +63,7 @@ header#task-title {
   background-color: #3a3f4b;
   color: #fff;
 }
+
 .code-header.target {
   background-color: #d19a66; /* Target 文件颜色 */
 }

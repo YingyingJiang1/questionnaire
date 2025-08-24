@@ -123,26 +123,18 @@ def generate_questionnaire(questionnaire_id, task_ids: list[int], template_path:
 
 
 
-def split_tasks_random(n: int, m: int) -> dict[int, list[int]]:
-    tasks = list(range(1, n + 1))
-    random.shuffle(tasks)
-
-    # 计算问卷总数
-    k = math.ceil(n / m)
+def split_tasks(n: int, m: int) -> dict[int, list[int]]:
+    tasks = list(range(1, n + 1))  # 顺序任务
+    k = math.ceil(n / m)  # 问卷数量
     result = {i: [] for i in range(1, k + 1)}
-
-    # 先平均分配
-    base = n // k
-    extra = n % k
 
     start = 0
     for i in range(1, k + 1):
-        size = base + (1 if i <= extra else 0)
-        result[i] = tasks[start:start+size]
-        start += size
+        end = min(start + m, n)
+        result[i] = tasks[start:end]
+        start = end
 
     return result
-
 
 def generate_all_questionnaires(n: int, m: int, template_path: str, output_dir: str = "./questionnaires", mapping_file: str = "mapping.csv"):
     """
@@ -151,7 +143,7 @@ def generate_all_questionnaires(n: int, m: int, template_path: str, output_dir: 
     os.makedirs(output_dir, exist_ok=True)
 
     # 任务分配
-    assignments = split_tasks_random(n, m)
+    assignments = split_tasks(n, m)
 
     # 逐份问卷生成
     for qid, task_ids in assignments.items():

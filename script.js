@@ -16,7 +16,7 @@ if (!taskName || !view || !['1', '2'].includes(view)) {
 }
 
 // 修改标题显示：首字母大写 + Q + view
-question = view == '1' ? 'Q1' : 'Q2-4';
+const question = view == '1' ? 'Q1' : 'Q2-4';
 document.getElementById('task-title').innerText =
   taskName.toString()[0].toUpperCase() + taskName.toString().slice(1) + ": " + question;
 
@@ -60,44 +60,74 @@ async function loadFile(task, filename) {
   }
 }
 
-async function init() {
-  container.innerHTML = '';
-  const contents = await Promise.all(files.map(f => loadFile(taskName, f)));
+// 初始化每个屏幕
+async function initPanel(panelDiv, initialFile) {
+  panelDiv.innerHTML = '';
 
-  contents.forEach((code, index) => {
-    const panel = document.createElement('div');
-    panel.className = 'code-panel';
+  // 按钮组
+  const btnGroup = document.createElement('div');
+  btnGroup.className = 'file-buttons';
 
-    const header = document.createElement('div');
-    header.className = 'code-header';
-    if (files[index].startsWith('Target')) header.classList.add('target');
-    header.innerText = mapFileName(files[index], view); // ✅ 使用映射后的名字
-    panel.appendChild(header);
-
-    const editorDiv = document.createElement('div');
-    editorDiv.className = 'code-editor';
-    panel.appendChild(editorDiv);
-
-    container.appendChild(panel);
-
-    // 初始化 Ace Editor
-    const editor = ace.edit(editorDiv);
-    editor.setTheme("ace/theme/monokai");
-    editor.session.setMode("ace/mode/java");
-    editor.setValue(code, -1);
-    editor.setOptions({
-      readOnly: true,
-      highlightActiveLine: false,
-      highlightGutterLine: false,
-      showPrintMargin: false,
-      showInvisibles: true,
-      useWorker: false,
-      fontSize: "14pt",
+  files.forEach(file => {
+    const btn = document.createElement('button');
+    btn.innerText = mapFileName(file, view);
+    btn.className = (file === initialFile) ? 'active' : '';
+    btn.addEventListener('click', async () => {
+      // 切换代码
+      editor.setValue(await loadFile(taskName, file), -1);
+      // 更新按钮样式
+      Array.from(btnGroup.children).forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
     });
+    btnGroup.appendChild(btn);
   });
 
-  // 初始化 Split.js，可拖动宽度
-  Split(Array.from(container.children), { sizes: Array(files.length).fill(100/files.length), gutterSize: 8 });
+  panelDiv.appendChild(btnGroup);
+
+  // 代码编辑器
+  const editorDiv = document.createElement('div');
+  editorDiv.className = 'code-editor';
+  panelDiv.appendChild(editorDiv);
+
+  const editor = ace.edit(editorDiv);
+  editor.setTheme("ace/theme/monokai");
+  editor.session.setMode("ace/mode/java");
+  editor.setOptions({
+    readOnly: true,
+    highlightActiveLine: false,
+    highlightGutterLine: false,
+    showPrintMargin: false,
+    showInvisibles: true,
+    useWorker: false,
+    fontSize: "14pt",
+  });
+
+  // 加载初始文件
+  editor.setValue(await loadFile(taskName, initialFile), -1);
+
+  return editor;
+}
+
+async function init() {
+  container.innerHTML = '';
+
+  // 创建左右两屏
+  const leftPanel = document.createElement('div');
+  leftPanel.className = 'code-panel';
+  const rightPanel = document.createElement('div');
+  rightPanel.className = 'code-panel';
+
+  container.appendChild(leftPanel);
+  container.appendChild(rightPanel);
+
+  // 初始化 Split.js 可拖动
+  Split([leftPanel, rightPanel], { sizes: [50, 50], gutterSize: 8 });
+
+  // 初始化两个面板
+  // 左边显示 Target.java
+  await initPanel(leftPanel, 'Target.java');
+  // 右边显示 A.java
+  await initPanel(rightPanel, 'A.java');
 }
 
 init();

@@ -45,8 +45,8 @@ header#task-title {
 /* 所有按钮保持一样大小，并放大字体 */
 .file-buttons button {
   flex: 1;             /* 平均分配空间，保证大小一致 */
-  padding: 8px 12px;   /* 按钮内边距增大 */
-  font-size: 20pt;     /* 按钮字体增大 */
+  padding: 5px 12px;   /* 按钮内边距增大 */
+  font-size: 15pt;     /* 按钮字体增大 */
   border: none;
   cursor: pointer;
   background-color: #555;

@@ -4,8 +4,8 @@
         if (list == null || list.isEmpty()) {
             return null;
         }
-        Listtmp = list.get(0);
-        if (tmp instanceof KeyValue) { // RESP3
+        Listtmp1 = list.get(0);
+        if (tmp1 instanceof KeyValue) { // RESP3
             Object resultsData = null, profileData = null;
             for (KeyValue keyValue : (List<KeyValue>) data) {
                 String keyStr = BuilderFactory.STRING.build(keyValue.getKey());

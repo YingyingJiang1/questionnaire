@@ -164,11 +164,11 @@ def generate_all_questionnaires(n: int, m: int, template_path: str, output_dir: 
 
 # 示例
 if __name__ == "__main__":
-    # modify_code_structure()
+    modify_code_structure()
     
-    n = 48  # 任务数
-    m = 4   # 问卷份数
-    template_path = "template.txt"  # 你的问卷模板
-    generate_all_questionnaires(n, m, template_path)
+    # n = 48  # 任务数
+    # m = 4   # 问卷份数
+    # template_path = "template.txt"  # 你的问卷模板
+    # generate_all_questionnaires(n, m, template_path)
 
 

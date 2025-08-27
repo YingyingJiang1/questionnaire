@@ -38,7 +38,7 @@ def modify_code_structure():
         os.makedirs(task_path, exist_ok=True)
 
         # 保存映射
-        task_mapping[task_name] = d
+        task_mapping[task_name] = d.replace(root_dir, "")
 
         for file in required_files:
             src_file = os.path.join(d, file)

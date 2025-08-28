@@ -1,39 +1,40 @@
-        @Override
-        public byte[] transform(ClassLoader loader, String className, Class<?> classBeingRedefined,
-                ProtectionDomain protectionDomain, byte[] classfileBuffer) throws IllegalClassFormatException {
-
-            if (className == null) {
-                return null;
-            }
-
-            className = className.replace('/', '.');
-
-            List<RetransformEntry> allRetransformEntries = allRetransformEntries();
-            // 倒序，因为要执行的配置生效
-            ListIterator<RetransformEntry> listIterator = allRetransformEntries
-                    .listIterator(allRetransformEntries.size());
-            while (listIterator.hasPrevious()) {
-                RetransformEntry retransformEntry = listIterator.previous();
-                int id = retransformEntry.getId();
-                // 判断类名是否一致
-                boolean updateFlag = false;
-                // 类名一致，则看是否要比较 loader，如果不需要比较 loader，则认为成功
-                if (className.equals(retransformEntry.getClassName())) {
-                    if (retransformEntry.getClassLoaderClass() != null || retransformEntry.getHashCode() != null) {
-                        updateFlag = isLoaderMatch(retransformEntry, loader);
-                    } else {
-                        updateFlag = true;
-                    }
-                }
-
-                if (updateFlag) {
-                    logger.info("RetransformCommand match class: {}, id: {}, classLoaderClass: {}, hashCode: {}",
-                            className, id, retransformEntry.getClassLoaderClass(), retransformEntry.getHashCode());
-                    retransformEntry.incTransformCount();
-                    return retransformEntry.getBytes();
-                }
-
-            }
-
-            return null;
+    private AsyncProfiler profilerInstance() {
+        if (profiler != null) {
+            return profiler;
         }
+
+        // try to load from special path
+        if (ProfilerAction.load.toString().equals(action)) {
+            profiler = AsyncProfiler.getInstance(this.actionArg);
+        }
+
+        if (libPath != null) {
+            // load from arthas directory
+            // 尝试把lib文件复制到临时文件里，避免多次attach时出现 Native Library already loaded in another classloader
+            FileOutputStream tmpLibOutputStream = null;
+            FileInputStream libInputStream = null;
+            try {
+                File tmpLibFile = File.createTempFile(VmTool.JNI_LIBRARY_NAME, null);
+                tmpLibOutputStream = new FileOutputStream(tmpLibFile);
+                libInputStream = new FileInputStream(libPath);
+
+                IOUtils.copy(libInputStream, tmpLibOutputStream);
+                libPath = tmpLibFile.getAbsolutePath();
+                logger.debug("copy {} to {}", libPath, tmpLibFile);
+            } catch (Throwable e) {
+                logger.error("try to copy lib error! libPath: {}", libPath, e);
+            } finally {
+                IOUtils.close(libInputStream);
+                IOUtils.close(tmpLibOutputStream);
+            }
+            profiler = AsyncProfiler.getInstance(libPath);
+        } else {
+            if (OSUtils.isLinux() || OSUtils.isMac()) {
+                throw new IllegalStateException("Can not find libasyncProfiler so, please check the arthas directory.");
+            } else {
+                throw new IllegalStateException("Current OS do not support AsyncProfiler, Only support Linux/Mac.");
+            }
+        }
+
+        return profiler;
+    }

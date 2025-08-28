@@ -1,30 +1,40 @@
 
-@SuppressWarnings("unchecked")
-void remove(CacheDisposable<T> consumer) {
-    for (;;) {
-        final CacheDisposable<T>[] current = observers.get();
-        final int n = current.length;
-        if (n == 0) return;
+    void drain() {
+        if (getAndIncrement() != 0) return;
 
-        int j = -1;
-        for (int i = 0; i < n; i++) {
-            if (current[i] == consumer) {
-                j = i;
-                break;
+        int missed = 1;
+        final Observer<? super R> downstream = this.downstream;
+        final AtomicThrowable errors = this.errors;
+        final AtomicReference<SwitchMapMaybeObserver<R>> inner = this.inner;
+
+        for (;;) {
+            for (;;) {
+                if (cancelled) return;
+
+                if (errors.get() != null) {
+                    if (!delayErrors) {
+                        errors.tryTerminateConsumer(downstream);
+                        return;
+                    }
+                }
+
+                final boolean d = done;
+                final SwitchMapMaybeObserver<R> current = inner.get();
+                final boolean empty = current == null;
+
+                if (d && empty) {
+                    errors.tryTerminateConsumer(downstream);
+                    return;
+                }
+
+                if (empty || current.item == null) break;
+
+                inner.compareAndSet(current, null);
+
+                downstream.onNext(current.item);
             }
+
+            missed = addAndGet(-missed);
+            if (missed == 0) break;
         }
-
-        if (j < 0) return;
-
-        final CacheDisposable<T>[] next;
-        if (n == 1) {
-            next = EMPTY;
-        } else {
-            next = new CacheDisposable[n - 1];
-            System.arraycopy(current, 0, next, 0, j);
-            System.arraycopy(current, j + 1, next, j, n - j - 1);
-        }
-
-        if (observers.compareAndSet(current, next)) return;
     }
-}

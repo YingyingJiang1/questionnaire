@@ -1,21 +1,25 @@
 
-public static FieldVO[] getFields(Class clazz, Integer expand) {
-    return Arrays.stream(clazz.getDeclaredFields())
-                 .map(field -> {
-                     FieldVO fieldVO = new FieldVO();
-                     fieldVO.setName(field.getName())
-                            .setType(StringUtils.classname(field.getType()))
-                            .setModifier(StringUtils.modifier(field.getModifiers(), ','))
-                            .setAnnotations(getAnnotations(field.getAnnotations()));
-                     
-                     if (Modifier.isStatic(field.getModifiers())) {
-                         fieldVO.setStatic(true)
-                                .setValue(new ObjectVO(getFieldValue(field), expand));
-                     } else {
-                         fieldVO.setStatic(false);
-                     }
-                     
-                     return fieldVO;
-                 })
-                 .toArray(FieldVO[]::new);
+@Override
+public void draw(CommandProcess process, JvmModel result) {
+    TableElement table = new TableElement(2, 5).leftCellPadding(1).rightCellPadding(1);
+
+    result.getJvmInfo().forEach((group, items) -> {
+        table.row(true, label(group).style(Decoration.bold.bold()));
+        
+        items.forEach(item -> {
+            String valueStr = (item.getValue() instanceof Map && item.getName().endsWith("MEMORY-USAGE"))
+                ? renderMemoryUsage((Map<String, Object>) item.getValue())
+                : renderItemValue(item.getValue());
+                
+            String entry = (item.getDesc() != null) 
+                ? item.getName() + "\n[" + item.getDesc() + "]" 
+                : item.getName();
+                
+            table.row(entry, valueStr);
+        });
+        
+        table.row("", "");
+    });
+
+    process.write(RenderUtil.render(table, process.width()));
 }

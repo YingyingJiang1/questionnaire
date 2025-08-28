@@ -1,0 +1,338 @@
+{
+    "task1": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Success",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task2": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task3": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task4": {
+        "egsi": "Success",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task5": {
+        "egsi": "Success",
+        "codebuff": "Success",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task6": {
+        "egsi": "Success",
+        "codebuff": "Success",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task7": {
+        "egsi": "Success",
+        "codebuff": "Success",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Success",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task8": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Success",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Success"
+    },
+    "task9": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Success",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Success",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task10": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task11": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task12": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task13": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task14": {
+        "egsi": "Success",
+        "codebuff": "Success",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task15": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task16": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task17": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task18": {
+        "egsi": "Success",
+        "codebuff": "Success",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task19": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task20": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task21": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task22": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task23": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task24": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task25": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task26": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task27": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task28": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task29": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task30": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task31": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Success",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task32": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task33": {
+        "egsi": "Success",
+        "codebuff": "Success",
+        "deepseek-r1-0528--free": "Success",
+        "gpt-4.1": "Success",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task34": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task35": {
+        "egsi": "Success",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Success",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task36": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Success",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task37": {
+        "egsi": "Success",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Success",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task38": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task39": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task40": {
+        "egsi": "Success",
+        "codebuff": "Success",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Success",
+        "claude-3.7-sonnet": "Success"
+    },
+    "task41": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task42": {
+        "egsi": "Success",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Success",
+        "claude-3.7-sonnet": "Success"
+    },
+    "task43": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Success",
+        "deepseek-r1-0528--free": "Success",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task44": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task45": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task46": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task47": {
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Success",
+        "claude-3.7-sonnet": "Failure-Modification"
+    },
+    "task48": {
+        "egsi": "Success",
+        "codebuff": "Success",
+        "deepseek-r1-0528--free": "Failure-Modification",
+        "gpt-4.1": "Success",
+        "claude-3.7-sonnet": "Success"
+    }
+}

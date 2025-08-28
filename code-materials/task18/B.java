@@ -1,45 +1,41 @@
-    void startMission(DownloadMission mission) {
-        synchronized (this) {
-            mission.timestamp = System.currentTimeMillis();
-
-            mission.mHandler = mHandler;
-            mission.maxRetry = mPrefMaxRetry;
-            // create metadata file
-            while (true) {
-                mission.metadata 
-                = new File(mPendingMissionsDir, String.valueOf(mission.timestamp));
-                if (!mission.metadata.isFile() 
-                && !mission.metadata.exists()) {
-                    try {
-                        if (!mission.metadata.createNewFile())
-                        {
-                            throw new RuntimeException("Cant create download metadata file");
-                        }
-                    } catch (IOException e) {
-                        throw new RuntimeException(e);
-                    }
-                    break;
-                }
-
-                mission.timestamp = System.currentTimeMillis();
-            }
-            mSelfMissionsControl = true;
-            mMissionsPending.add(mission);
-            // Before continue, save the metadata in case the internet connection is not available
-            Utility.writeToFile(mission.metadata, mission);
-            if (mission.storage == null) {
-                // noting to do here
-                mission.errCode = DownloadMission.ERROR_FILE_CREATION;
-                if (mission.errObject != null)
-                {
-                    mission.errObject = new IOException("DownloadMission.storage == NULL");
-                }
+    private void doPostprocessing() {
+        errCode = ERROR_NOTHING;
+        errObject = null;
+        Thread thread = Thread.currentThread();
+        notifyPostProcessing(1);
+        if (DEBUG) {
+            thread.setName(
+            "[" + TAG + "]  ps = " + psAlgorithm + "  filename = " + storage.getName());
+        }
+        Exception exception = null;
+        try {
+            psAlgorithm.run(this);
+        } catch (Exception err) {
+            Log.e(
+            TAG, 
+            "Post-processing failed. " + psAlgorithm.toString(), 
+            err);
+            if (err instanceof InterruptedIOException 
+            || err instanceof ClosedByInterruptException 
+            || thread.isInterrupted()) {
+                notifyError(DownloadMission.ERROR_POSTPROCESSING_STOPPED, 
+                null);
                 return;
             }
-
-            boolean start = !mPrefQueueLimit || 1> getRunningMissionsCount();
-            if (canDownloadInCurrentNetwork() && start) {
-                mission.start();
+            if (errCode == ERROR_NOTHING) {
+                errCode = ERROR_POSTPROCESSING;
             }
+
+            exception = err;
+        } finally {
+            notifyPostProcessing(errCode == ERROR_NOTHING ? 2 : 0);
         }
+        if (errCode != ERROR_NOTHING) {
+            if (exception == null) {
+                exception = errObject;
+            }
+            notifyError(ERROR_POSTPROCESSING, exception);
+            return;
+        }
+        notifyFinished();
     }

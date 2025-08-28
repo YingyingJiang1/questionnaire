@@ -6,6 +6,7 @@ import re
 import json
 import pandas as pd
 import matplotlib.pyplot as plt
+from collections import defaultdict
 
 def preprocess(input_dir, output_file):
     
@@ -130,16 +131,20 @@ def  similarity_distribution_bar(data_path, output_dir):
 
     # 统计并绘制
     for col, out_file in dimensions.items():
-        dist = {m: {i:0 for i in range(1,6)} for m in methods}
-
+        scores_dict = {m: [] for m in methods}
+        data = []
         for val in df[col]:
             scores = json.loads(val)
-            for m, score in scores.items():
-                if m in dist:
-                    dist[m][score] += 1
+            data.append(scores)
+        scores_dict = cal_score_distribution(data)
+        print(scores_dict)
 
         # 转换为 DataFrame
-        plot_df = pd.DataFrame(dist).T.sort_index()
+        plot_df = pd.DataFrame(scores_dict)
+        plot_df.reindex(methods)
+
+        # 转换为 DataFrame
+        plot_df = pd.DataFrame(scores_dict).T.sort_index()
         plot_df = plot_df[[1,2,3,4,5]]  # 确保顺序
         plot_df.plot(kind="barh", stacked=True, figsize=(10,6))
 
@@ -166,15 +171,16 @@ def similarity_distribution_boxplot(data_path, output_dir):
     for col, out_file in dimensions.items():
         # 收集每个方法的分数
         scores_dict = {m: [] for m in methods}
+        data = []
         for val in df[col]:
             scores = json.loads(val)
-            for m, score in scores.items():
-                if m in scores_dict:
-                    scores_dict[m].append(score)
-
+            data.append(scores)
+        scores_dict = cal_score_distribution(data)
+        print(scores_dict)
 
         # 转换为 DataFrame
-        plot_df = pd.DataFrame(dict([(k, pd.Series(v)) for k,v in scores_dict.items()]))
+        plot_df = pd.DataFrame(scores_dict)
+        plot_df.reindex(methods)
 
         # 绘制箱线图
         plt.figure(figsize=(10,6))
@@ -189,7 +195,105 @@ def similarity_distribution_boxplot(data_path, output_dir):
 
     print("✅ 绘制完成，已输出三张箱线图：format_boxplot.png, syntax_boxplot.png, semantic_boxplot.png")
 
+def cal_score_distribution(data:list[dict]):
+    methods_scores = defaultdict(lambda: defaultdict(int))  # method -> score -> count
 
+    # 统计每个方法每个分值的出现次数
+    for scores_dict in data:
+        for method, score in scores_dict.items():
+            methods_scores[method][score] += 1
+                
+
+    # 计算百分比
+    percent_distribution = {}
+    total = len(data)
+    for method, score_counts in methods_scores.items():
+        total = sum(score_counts.values())
+        percent_distribution[method] = {score: round(count / total * 100, 2)
+                                            for score, count in score_counts.items()}
+
+    return percent_distribution
+
+def to_dict(s):
+    if isinstance(s, dict):
+        return s
+    try:
+        return json.loads(s.replace("'", '"'))
+    except:
+        return {}
+    
+def similarity_distribution_bar_by_method_result(data_path, output_dir, classify_by_method):
+    """
+    按指定 classify_by_method 的 forsee_result 结果分类，
+    在每个“分类”中，统计并绘制“所有 methods”的分数分布（1..5）。
+    每个维度（Format/Syntactic/Semantic）会按分类各生成一张图。
+    """
+    os.makedirs(output_dir, exist_ok=True)
+    df = pd.read_csv(data_path)
+
+    # 需要统计的 methods（横轴条形的每一行）
+    methods = ["gpt-4.1", "deepseek-r1-0528--free", "egsi", "claude-3.7-sonnet", "codebuff"]
+
+    # 三个维度与输出文件名前缀
+    dim_files = {
+        "Format Similarity": "format",
+        "Syntactic Similarity": "syntax",
+        "Semantic Similarity": "semantic",
+    }
+
+    # 先确定分类集合（比如 Success / Failure-Modification / …）
+    categories = set()
+    for _, row in df.iterrows():
+        categories.add(to_dict(row.get("forsee_result", {}))[classify_by_method])  
+        
+
+    # 对每个维度分别统计
+    for col, prefix in dim_files.items():
+        # 统计结构：dist[category][method][score] = percent
+        dist = {}
+        for cat in categories:
+            dist[cat] = {}
+
+        for _, row in df.iterrows():
+            for method_name, cat in to_dict(row.get("forsee_result", {})).items():
+                if method_name not in dist[cat]:
+                    dist[cat][method_name] = []
+                dist[cat][method_name].append(json.loads(row[col]))
+                
+            
+        # 获取每个类别下的各method的分布分布
+        for cat in dist:
+            for method_name, scores in dist[cat].items():
+                dist[cat][method_name] = cal_score_distribution(scores)[method_name]
+        print(dist)
+
+        # 为每个分类画一张图：行=methods，列=1..5分堆叠
+        for cat, m2scores in dist.items():
+            plot_df = pd.DataFrame({m: score_dict for m, score_dict in m2scores.items()}).T
+            # 确保列顺序为 1..5（不存在的分数列补 0）
+            for s in range(1, 6):
+                if s not in plot_df.columns:
+                    plot_df[s] = 0
+            plot_df = plot_df[[1, 2, 3, 4, 5]]
+
+            # 排序一下方法行，保持一致
+            plot_df = plot_df.reindex(methods)
+
+            ax = plot_df.plot(kind="barh", stacked=True, figsize=(10, 6))
+            ax.set_title(f"{col} — Forsee Result: {cat}")
+            ax.set_xlabel("Percent(%)")
+            ax.set_ylabel("Transformation Method")
+            ax.legend(title="Score", bbox_to_anchor=(1.02, 1), loc="upper left")
+            plt.tight_layout()
+
+            out_file = os.path.join(
+                output_dir,
+                f"{prefix}_scores_by_{cat}.png"
+            )
+            plt.savefig(out_file, dpi=150)
+            plt.close()
+
+    print(f"✅ 已按 {classify_by_method} 的 forsee_result 分组完成绘图；每个维度对每个分组各输出一张图。")
 
 if __name__ == "__main__":
     data_path = "./results/processed_data.csv"
@@ -197,4 +301,8 @@ if __name__ == "__main__":
         preprocess("./data", data_path)
     
     cal_success_rate(data_path)
-    similarity_distribution_bar(data_path, "./results")
+    similarity_distribution_boxplot(data_path, "./results")
+    
+    methods = ["gpt-4.1", "deepseek-r1-0528--free", "egsi", "claude-3.7-sonnet", "codebuff"]
+    similarity_distribution_bar_by_method_result(data_path, "./results", "egsi")
+        

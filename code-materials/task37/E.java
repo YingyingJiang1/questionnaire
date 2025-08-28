@@ -1,41 +1,28 @@
 
-    @Override
-    public Map.Entry<T, ProfilingInfo> build(Object data) {
-        List list = (List) data;
-        if (list == null || list.isEmpty()) {
-            return null;
-        }
-
-        if (list.get(0) instanceof KeyValue) { // RESP3
-            Object resultsData = null;
-            Object profileData = null;
-
-            for (KeyValue keyValue : (List<KeyValue>) data) {
-                String keyStr = BuilderFactory.STRING.build(keyValue.getKey());
-                switch (keyStr) {
-                case PROFILE_STR_REDIS7:
-                case PROFILE_STR_REDIS8:
-                    profileData = keyValue.getValue();
-                    break;
-                case RESULTS_STR_REDIS7:
-                    resultsData = data;
-                    break;
-                case RESULTS_STR_REDIS8:
-                    resultsData = keyValue.getValue();
-                    break;
-                }
+    public static Map<String, String> toStringMap(Map<String, Object> input, boolean stringEscape) {
+        Map<String, String> output = new HashMap<>(input.size());
+        for (Map.Entry<String, Object> entry : input.entrySet()) {
+            String key = entry.getKey();
+            Object obj = entry.getValue();
+            if (key == null || obj == null) {
+                throw new NullPointerException("A null argument cannot be sent to Redis.");
             }
-
-            assert resultsData != null : "Could not detect Results data.";
-            assert profileData != null : "Could not detect Profile data.";
-            return KeyValue.of(
-                resultsBuilder.build(resultsData),
-                ProfilingInfo.PROFILING_INFO_BUILDER.build(profileData)
-            );
+            String str;
+            if (obj instanceof byte[]) {
+                str = SafeEncoder.encode((byte[]) obj);
+            } else if (obj instanceof redis.clients.jedis.GeoCoordinate) {
+                redis.clients.jedis.GeoCoordinate geo = (redis.clients.jedis.GeoCoordinate) obj;
+                str = geo.getLongitude() + "," + geo.getLatitude();
+            } else if (obj instanceof String) {
+                if (stringEscape) {
+                    str = escape((String) obj);
+                } else {
+                    str = (String) obj;
+                }
+            } else {
+                str = String.valueOf(obj);
+            }
+            output.put(key, str);
         }
-
-        return KeyValue.of(
-            resultsBuilder.build(list.get(0)),
-            ProfilingInfo.PROFILING_INFO_BUILDER.build(list.get(1))
-        );
+        return output;
     }

@@ -1,41 +1,35 @@
 
-@Override
-public byte[] transform(ClassLoader loader, String className, Class<?> classBeingRedefined,
-        ProtectionDomain protectionDomain, byte[] classfileBuffer) throws IllegalClassFormatException {
-        
-    if (className == null) {
-        return null;
+private AsyncProfiler profilerInstance() {
+    if (profiler != null) {
+        return profiler;
     }
 
-    className = className.replace('/', '.');
-    final List<RetransformEntry> allRetransformEntries = allRetransformEntries();
-    
-    // Process entries in reverse order
-    final ListIterator<RetransformEntry> listIterator = 
-        allRetransformEntries.listIterator(allRetransformEntries.size());
-    
-    while (listIterator.hasPrevious()) {
-        final RetransformEntry retransformEntry = listIterator.previous();
-        final int id = retransformEntry.getId();
-        boolean updateFlag = false;
+    // Handle special load path
+    if (ProfilerAction.load.toString().equals(action)) {
+        profiler = AsyncProfiler.getInstance(this.actionArg);
+    }
 
-        // Check class name match
-        if (className.equals(retransformEntry.getClassName())) {
-            if (retransformEntry.getClassLoaderClass() != null || 
-                retransformEntry.getHashCode() != null) {
-                updateFlag = isLoaderMatch(retransformEntry, loader);
-            } else {
-                updateFlag = true;
+    if (libPath != null) {
+        File tmpLibFile = null;
+        try {
+            tmpLibFile = File.createTempFile(VmTool.JNI_LIBRARY_NAME, null);
+            try (FileInputStream libInputStream = new FileInputStream(libPath);
+                 FileOutputStream tmpLibOutputStream = new FileOutputStream(tmpLibFile)) {
+                IOUtils.copy(libInputStream, tmpLibOutputStream);
+                libPath = tmpLibFile.getAbsolutePath();
+                logger.debug("copy {} to {}", libPath, tmpLibFile);
             }
+        } catch (Throwable e) {
+            logger.error("try to copy lib error! libPath: {}", libPath, e);
         }
-
-        if (updateFlag) {
-            logger.info("RetransformCommand match class: {}, id: {}, classLoaderClass: {}, hashCode: {}",
-                className, id, retransformEntry.getClassLoaderClass(), retransformEntry.getHashCode());
-            retransformEntry.incTransformCount();
-            return retransformEntry.getBytes();
+        profiler = AsyncProfiler.getInstance(libPath);
+    } else {
+        if (OSUtils.isLinux() || OSUtils.isMac()) {
+            throw new IllegalStateException("Can not find libasyncProfiler so, please check the arthas directory.");
+        } else {
+            throw new IllegalStateException("Current OS do not support AsyncProfiler, Only support Linux/Mac.");
         }
     }
 
-    return null;
+    return profiler;
 }

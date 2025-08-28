@@ -1,37 +1,30 @@
 
     @Override
-    public Map.Entry<T, ProfilingInfo> build(Object data) {
-        List list = (List) data;
-        if (list == null || list.isEmpty()) {
-            return null;
+    public void addParams(CommandArguments args) {
+        if (retentionPeriod != null) {
+            args.add(RETENTION).add(toByteArray(retentionPeriod));
         }
-        if (list.get(0) instanceof KeyValue) { // RESP3
-            Object resultsData = null, profileData = null;
-            for (KeyValue keyValue : (List<KeyValue>) data) {
-                String keyStr = BuilderFactory.STRING.build(keyValue.getKey());
-                switch (keyStr) {
-                    case PROFILE_STR_REDIS7:
-                    case PROFILE_STR_REDIS8:
-                        profileData = keyValue.getValue();
-                        break;
-                    case RESULTS_STR_REDIS7:
-                        resultsData = data;
-                        break;
-                    case RESULTS_STR_REDIS8:
-                        resultsData = keyValue.getValue();
-                        break;
-                }
-            }
-            assert resultsData != null : "Could not detect Results data.";
-            assert profileData != null : "Could not detect Profile data.";
-            return KeyValue.of(
-                    resultsBuilder.build(resultsData),
-                    ProfilingInfo.PROFILING_INFO_BUILDER.build(profileData)
-            );
+        if (encoding != null) {
+            args.add(ENCODING).add(encoding);
         }
-        return KeyValue.of(
-                resultsBuilder.build(list.get(0)),
-                ProfilingInfo.PROFILING_INFO_BUILDER.build(list.get(1))
-        );
+        if (chunkSize != null) {
+            args.add(CHUNK_SIZE).add(toByteArray(chunkSize));
+        }
+        if (duplicatePolicy != null) {
+            args.add(DUPLICATE_POLICY).add(duplicatePolicy);
+        }
+        if (duplicatePolicy != null) {
+            args.add(DUPLICATE_POLICY).add(duplicatePolicy);
+        }
+        if (onDuplicate != null) {
+            args.add(ON_DUPLICATE).add(onDuplicate);
+        }
+        if (ignore) {
+            args.add(IGNORE).add(ignoreMaxTimediff).add(ignoreMaxValDiff);
+        }
+        if (labels != null) {
+            args.add(LABELS);
+            labels.entrySet().forEach((entry) -> args.add(entry.getKey()).add(entry.getValue()));
+        }
     }
 

@@ -1,25 +1,38 @@
-    void establishConnection(int threadId, HttpURLConnection conn) throws IOException, HttpError {
-        int statusCode = conn.getResponseCode();
+    private void doPostprocessing() {
+        errCode = ERROR_NOTHING;
+        errObject = null;
+        Thread thread = Thread.currentThread();
+
+        notifyPostProcessing(1);
 
         if (DEBUG) {
-            Log.d(TAG, threadId + ":[request]  Range=" + conn.getRequestProperty("Range"));
-            Log.d(TAG, threadId + ":[response] Code=" + statusCode);
-            Log.d(TAG, threadId + ":[response] Content-Length=" + conn.getContentLength());
-            Log.d(TAG, threadId + ":[response] Content-Range=" + conn.getHeaderField("Content-Range"));
+            thread.setName("[" + TAG + "]  ps = " + psAlgorithm + "  filename = " + storage.getName());
         }
 
+        Exception exception = null;
 
-        switch (statusCode) {
-            case 204:
-            case 205:
-            case 207:
-                throw new HttpError(statusCode);
-            case 416:
-                return;// let the download thread handle this error
-            default:
-                if (statusCode < 200 || statusCode > 299) {
-                    throw new HttpError(statusCode);
-                }
+        try {
+            psAlgorithm.run(this);
+        } catch (Exception err) {
+            Log.e(TAG, "Post-processing failed. " + psAlgorithm.toString(), err);
+
+            if (err instanceof InterruptedIOException || err instanceof ClosedByInterruptException || thread.isInterrupted()) {
+                notifyError(DownloadMission.ERROR_POSTPROCESSING_STOPPED, null);
+                return;
+            }
+
+            if (errCode == ERROR_NOTHING) errCode = ERROR_POSTPROCESSING;
+
+            exception = err;
+        } finally {
+            notifyPostProcessing(errCode == ERROR_NOTHING ? 2 : 0);
         }
 
+        if (errCode != ERROR_NOTHING) {
+            if (exception == null) exception = errObject;
+            notifyError(ERROR_POSTPROCESSING, exception);
+            return;
+        }
+
+        notifyFinished();
     }

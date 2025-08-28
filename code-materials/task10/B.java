@@ -1,5 +1,6 @@
     void drain() {
-        if (getAndIncrement() != 0) {
+        if (getAndIncrement() != 0) 
+        {
             return;
         }
         int missed = 1;
@@ -7,8 +8,11 @@
         AtomicThrowable errors = this.errors;
         AtomicReference<SwitchMapMaybeObserver<R>> inner = this.inner;
         while (true) {
+
+
             while (true) {
-                if (cancelled) {
+                if (cancelled) 
+                {
                     return;
                 }
                 if (errors.get() != null && !delayErrors) {
@@ -22,19 +26,19 @@
                     errors.tryTerminateConsumer(downstream);
                     return;
                 }
-
-                if (empty || current.item == null) {
+                if (empty || current.item == null) 
+                {
                     break;
                 }
-
                 inner.compareAndSet(current, null);
                 downstream.onNext(current.item);
             }
-
             missed = addAndGet(-missed);
 
-            if (missed == 0) {
+            if (missed == 0) 
+            {
                 break;
             }
         }
+
     }

@@ -1,54 +1,28 @@
 
-    private static void sanitizeHtmlFilesInZip(
-            Path zipFilePath, boolean disableSanitize, TempFileManager tempFileManager)
-            throws IOException {
-        TempDirectory tempUnzippedDir = null;
+    @PostMapping(consumes = "multipart/form-data", value = "/file/pdf")
+    @Operation(
+            summary = "Convert a file to a PDF using LibreOffice",
+            description =
+                    "This endpoint converts a given file to a PDF using LibreOffice API  Input:ANY"
+                            + " Output:PDF Type:SISO")
+    public ResponseEntity<byte[]> processFileToPDF(@ModelAttribute GeneralFile generalFile)
+            throws Exception {
+        MultipartFile inputFile = generalFile.getFileInput();
+        // unused but can start server instance if startup time is to long
+        // LibreOfficeListener.getInstance().start();
+        File file = null;
         try {
-            tempUnzippedDir = new TempDirectory(tempFileManager);
-            
-            ZipInputStream zipIn = null;
-            try {
-                zipIn = ZipSecurity.createHardenedInputStream(
-                        new ByteArrayInputStream(Files.readAllBytes(zipFilePath)));
-                ZipEntry entry = zipIn.getNextEntry();
-                while (entry != null) {
-                    Path filePath = tempUnzippedDir.getPath().resolve(sanitizeZipFilename(entry.getName()));
-                    if (!entry.isDirectory()) {
-                        Files.createDirectories(filePath.getParent());
-                        if (entry.getName().toLowerCase().endsWith(".html") 
-                                || entry.getName().toLowerCase().endsWith(".htm")) {
-                            String content = new String(zipIn.readAllBytes(), StandardCharsets.UTF_8);
-                            String sanitizedContent = sanitizeHtmlContent(content, disableSanitize);
-                            Files.write(
-                                    filePath, sanitizedContent.getBytes(StandardCharsets.UTF_8));
-                        } else {
-                            Files.copy(zipIn, filePath);
-                        }
-                    }
-                    zipIn.closeEntry();
-                    entry = zipIn.getNextEntry();
-                }
-            } catch (IOException e) {
-                e.printStackTrace();
-            } finally {
-                if (zipIn != null) {
-                    try {
-                        zipIn.close();
-                    } catch (IOException e) {
-                        // ignore
-                    }
-                }
-            }
+            file = convertToPdf(inputFile);
 
-            // Repack the sanitized files
-            zipDirectory(tempUnzippedDir.getPath(), zipFilePath);
+            PDDocument doc = pdfDocumentFactory.load(file);
+            return WebResponseUtils.pdfDocToWebResponse(
+                    doc,
+                    Filenames.toSimpleFileName(inputFile.getOriginalFilename())
+                                    .replaceFirst("[.][^.]+$", "")
+                            + "_convertedToPDF.pdf");
         } finally {
-            if (tempUnzippedDir != null) {
-                try {
-                    tempUnzippedDir.close();
-                } catch (IOException e) {
-                    // ignore
-                }
+            if (file != null) {
+                file.delete();
             }
         }
     }

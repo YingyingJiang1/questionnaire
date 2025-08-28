@@ -1,22 +1,42 @@
-  private void showError(DownloadMission mission, UserAction action, @StringRes int reason) {
-    StringBuilder request = new StringBuilder(256);
-    request.append(mission.source);
-    request.append(" [");
+  private void doPostprocessing() {
+    errCode = ERROR_NOTHING;
+    errObject = null;
+    Thread thread = Thread.currentThread();
 
-    if (mission.recoveryInfo != null) {
+    notifyPostProcessing(1);
+    if (DEBUG) {
+      thread.setName("[" + TAG + "]  ps = " + psAlgorithm + "  filename = " + storage.getName());
+    }
 
-      for (MissionRecoveryInfo recovery : mission.recoveryInfo)
-      {
-        request.append(' ').append(recovery.toString()).append(' ');
+    Exception exception = null;
+    try {
+      psAlgorithm.run(this);
+    } catch (Exception err) {
+      Log.e(TAG, "Post-processing failed. " + psAlgorithm.toString(), err);
+      if (
+      err instanceof InterruptedIOException || err instanceof ClosedByInterruptException) {
+        notifyError(DownloadMission.ERROR_POSTPROCESSING_STOPPED, null);
+        return;
       }
 
+      if (thread.isInterrupted()) {
+      notifyError(DownloadMission.ERROR_POSTPROCESSING_STOPPED, null);
+        return;
+        }
+
+      if (errCode == ERROR_NOTHING) {
+        errCode = ERROR_POSTPROCESSING;
+      }
+      exception = err;
+    } finally {
+      notifyPostProcessing(errCode == ERROR_NOTHING ? 2 : 0);
     }
-    request.append("]");
-    String service;
-    try {
-      service = NewPipe.getServiceByUrl(mission.source).getServiceInfo().getName();
-    } catch (Exception e) {
-      service = ErrorInfo.SERVICE_NONE;
+    if (errCode != ERROR_NOTHING) {
+      if (exception == null) {
+        exception = errObject;
+      }
+      notifyError(ERROR_POSTPROCESSING, exception);
+      return;
     }
-    ErrorUtil.createNotification(mContext,new ErrorInfo(ErrorInfo.Companion.throwableToStringList(mission.errObject), action, service, request.toString(), reason));
+    notifyFinished();
   }

@@ -11,21 +11,23 @@
                     for (int j = i + 1; j < lines.length; j++) {
                         if (lines[j].startsWith(" ") || lines[j].startsWith("\t")) {
                             value.append(" ").append(lines[j].trim());
-                        } else {
+                        } 
+                        else {
                             break;
                         }
-
                     }
                     // Apply MIME header decoding
                     return safeMimeDecode(value.toString());
                 }
-
                 if (line.trim().isEmpty()) {
                     break;
                 }
+
             }
         } catch (RuntimeException e) {
-            log.warn("Error extracting header '{}': {}", headerName, e.getMessage());
+            log.warn("Error extracting header '{}': {}", headerName, e.getMessage()
+            );
         }
+
         return "";
     }

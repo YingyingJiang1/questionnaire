@@ -8,6 +8,7 @@ import math
 import random
 from typing import List, Dict
 import csv
+import pandas as pd
 
 
 def modify_code_structure():
@@ -121,6 +122,23 @@ def generate_questionnaire(questionnaire_id, task_ids: list[int], template_path:
     print(f"✅ 已生成 {len(task_ids)} 个任务到 {output_path}")
     
 
+def add_forsee_result(processed_data_path, forsee_result_path):
+    df = pd.read_csv(processed_data_path)
+
+    # 读取 forsee_result.json
+    with open(forsee_result_path, "r", encoding="utf-8") as f:
+        forsee_result = json.load(f)
+
+    # 为每一行匹配 forsee_result
+    def get_forsee_result(task_id):
+        return forsee_result.get(task_id, {})  # 如果没有，返回空字典
+    
+    df["forsee_result"] = df["task_id"].apply(get_forsee_result)
+
+    # 保存到新 csv
+    df.to_csv(processed_data_path, index=False, encoding="utf-8")
+
+    print("处理完成，结果已保存到", processed_data_path)
 
 
 def split_tasks(n: int, m: int) -> dict[int, list[int]]:
@@ -165,6 +183,7 @@ def generate_all_questionnaires(n: int, m: int, template_path: str, output_dir: 
 # 示例
 if __name__ == "__main__":
     modify_code_structure()
+    add_forsee_result("results/processed_data.csv", "results/forsee_result.json")
     
     # n = 48  # 任务数
     # m = 4   # 问卷份数

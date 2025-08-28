@@ -1,5 +1,4 @@
-private static void addAttachmentAnnotationsToDocument(PDDocument document, List<EmailAttachment> attachments) throws IOException 
-{
+private static void addAttachmentAnnotationsToDocument(PDDocument document, List<EmailAttachment> attachments) throws IOException {
      if (document.getNumberOfPages() == 0 || attachments == null || attachments.isEmpty()) {
           return;
      }
@@ -12,19 +11,17 @@ private static void addAttachmentAnnotationsToDocument(PDDocument document, List
      if (markerPositions.size() != attachments.size()) {
           log.warn("Found {} attachment markers, but there are {} attachments. Annotation count may be incorrect.", markerPositions.size(), attachments.size());
      }
-
      // 3. Create an invisible annotation over each found marker
      int annotationsToAdd = Math.min(markerPositions.size(), attachments.size());
-     int i = 0; 
-     while (annotationsToAdd> i) { 
+     for (int i = 0; i < annotationsToAdd; i++) 
+     {
           MarkerPosition position = markerPositions.get(i);
-          
           EmailAttachment attachment = attachments.get(i);
+
+          
           if (attachment.getEmbeddedFilename() != null) {
                PDPage page = document.getPage(position.getPageIndex());
                addAttachmentAnnotationToPage(document, page, attachment, position.getX(), position.getY());
           }
-          
-          i++;
-     } 
+     }
 }

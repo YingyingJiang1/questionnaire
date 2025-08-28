@@ -1,43 +1,30 @@
 
-    public static String generateMachineFingerprint() {
+    @PostMapping(consumes = "multipart/form-data", value = "/file/pdf")
+    @Operation(
+            summary = "Convert a file to a PDF using LibreOffice",
+            description =
+                    "This endpoint converts a given file to a PDF using LibreOffice API  Input:ANY"
+                            + " Output:PDF Type:SISO")
+    public ResponseEntity<byte[]> processFileToPDF(@ModelAttribute GeneralFile generalFile)
+            throws Exception {
+        MultipartFile inputFile = generalFile.getFileInput();
+        // unused but can start server instance if startup time is to long
+        // LibreOfficeListener.getInstance().start();
+        File file = null;
+        
         try {
-            // Get the MAC address
-            StringBuilder sb = new StringBuilder();
-            InetAddress ip = InetAddress.getLocalHost();
-            NetworkInterface network = NetworkInterface.getByInetAddress(ip);
+            file = convertToPdf(inputFile);
 
-            if (network == null) {
-                Enumeration<NetworkInterface> networks = NetworkInterface.getNetworkInterfaces();
-                while (networks.hasMoreElements()) {
-                    NetworkInterface net = networks.nextElement();
-                    byte[] mac = net.getHardwareAddress();
-                    if (mac != null) {
-                        for (int i = 0; i < mac.length; i++) {
-                            sb.append(String.format("%02X", mac[i]));
-                        }
-                        break; // Use the first network interface with a MAC address
-                    }
-                }
-            } else {
-                byte[] mac = network.getHardwareAddress();
-                if (mac != null) {
-                    for (int i = 0; i < mac.length; i++) {
-                        sb.append(String.format("%02X", mac[i]));
-                    }
-                }
-            }
-
-            // Hash the MAC address for privacy and consistency
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            byte[] hash = md.digest(sb.toString().getBytes(StandardCharsets.UTF_8));
+            PDDocument doc = pdfDocumentFactory.load(file);
             
-            StringBuilder fingerprint = new StringBuilder();
-            for (byte b : hash) {
-                fingerprint.append(String.format("%02x", b));
+            return WebResponseUtils.pdfDocToWebResponse(
+                    doc,
+                    Filenames.toSimpleFileName(inputFile.getOriginalFilename())
+                            .replaceFirst("[.][^.]+$", "")
+                            + "_convertedToPDF.pdf");
+        } finally {
+            if (file != null) {
+                file.delete();
             }
-            
-            return fingerprint.toString();
-        } catch (Exception e) {
-            return "GenericID";
         }
     }

@@ -1,26 +1,44 @@
 
-    private void showError(DownloadMission mission, UserAction action, @StringRes int reason) {
-        StringBuilder request = new StringBuilder(256);
-        request.append(mission.source);
+    private void doPostprocessing() {
+        errCode = ERROR_NOTHING;
+        errObject = null;
+        Thread thread = Thread.currentThread();
 
-        request.append(" [");
-        if (mission.recoveryInfo != null) {
-            for (MissionRecoveryInfo recovery : mission.recoveryInfo) {
-                request.append(' ')
-                        .append(recovery.toString())
-                        .append(' ');
-            }
+        notifyPostProcessing(1);
+
+        if (DEBUG) {
+            thread.setName("[" + TAG + "]  ps = " + psAlgorithm + "  filename = " + storage.getName());
         }
-        request.append("]");
 
-        String service;
+        Exception exception = null;
+
         try {
-            service = NewPipe.getServiceByUrl(mission.source).getServiceInfo().getName();
-        } catch (Exception e) {
-            service = ErrorInfo.SERVICE_NONE;
+            psAlgorithm.run(this);
+        } catch (Exception err) {
+            Log.e(TAG, "Post-processing failed. " + psAlgorithm.toString(), err);
+
+            if (err instanceof InterruptedIOException || err instanceof ClosedByInterruptException 
+                || thread.isInterrupted()) {
+                notifyError(DownloadMission.ERROR_POSTPROCESSING_STOPPED, null);
+                return;
+            }
+
+            if (errCode == ERROR_NOTHING) {
+                errCode = ERROR_POSTPROCESSING;
+            }
+
+            exception = err;
+        } finally {
+            notifyPostProcessing(errCode == ERROR_NOTHING ? 2 : 0);
         }
 
-        ErrorUtil.createNotification(mContext,
-                new ErrorInfo(ErrorInfo.Companion.throwableToStringList(mission.errObject), action,
-                        service, request.toString(), reason));
+        if (errCode != ERROR_NOTHING) {
+            if (exception == null) {
+                exception = errObject;
+            }
+            notifyError(ERROR_POSTPROCESSING, exception);
+            return;
+        }
+
+        notifyFinished();
     }

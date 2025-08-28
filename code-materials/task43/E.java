@@ -1,36 +1,34 @@
 
-    @SuppressWarnings("SynchronizeOnNonFinalField")
-    private synchronized LogEntry readNextEntry() {
+    @Override
+    public void close() throws IOException {
+        boolean triedToClose = false;
+        boolean success = false;
         try {
-            for (;;) {
-                String line = in.readLine();
-                if (line == null) {
-                    break;
-                }
+            flush();
+            ((FileOutputStream) out).getFD().sync();
 
-                Matcher m = src.timep.matcher(line);
-                if (m.lookingAt()) {
-                    if (buf.length() > 0) {
-                        LogEntry e = new Log4JEntry(src.timestampFromText(dateformat, buf), src.getServerId(), buf);
-                        buf = line;
-                        return e;
+            triedToClose = true;
+            super.close();
+            success = true;
+        } finally {
+            if (success) {
+                boolean renamed = tmpFile.renameTo(origFile);
+                if (!renamed) {
+                    // On windows, renameTo does not replace.
+                    if (!origFile.delete() || !tmpFile.renameTo(origFile)) {
+                        throw new IOException("Could not rename temporary file " + tmpFile + " to " + origFile);
                     }
-                    buf = line;
-                } else if (buf.length() > 0) {
-                    buf += line + "\n";
+                }
+            } else {
+                if (!triedToClose) {
+                    // If we failed when flushing, try to close it to not leak an FD
+                    IOUtils.closeStream(out);
+                }
+                // close wasn't successful, try to delete the tmp file
+                if (!tmpFile.delete()) {
+                    LOG.warn("Unable to delete tmp file {}", tmpFile);
                 }
             }
-            if (buf.length() > 0) {
-                LogEntry e = new Log4JEntry(src.timestampFromText(dateformat, buf), src.getServerId(), buf);
-                buf = "";
-                return e;
-            }
-        } catch (EOFException eof) {
-            // ignore, we've simply come to the end of the file
-        } catch (Exception e) {
-            LOG.error("Error reading next entry in file (" + src.file + "): " + e);
-            return null;
         }
-        return null;
     }
 

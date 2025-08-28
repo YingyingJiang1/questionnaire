@@ -1,41 +1,30 @@
 
-private synchronized LogEntry readNextEntry() {
+@Override
+public void close() throws IOException {
+    boolean triedToClose = false;
+    boolean success = false;
     try {
-        try {
-            while (true) {
-                String line = in.readLine();
-                if (line == null) {
-                    break;
-                }
-
-                Matcher m = src.timep.matcher(line);
-                if (m.lookingAt()) {
-                    if (buf.length() > 0) {
-                        LogEntry e = new Log4JEntry(
-                                src.timestampFromText(dateformat, buf), 
-                                src.getServerId(), buf);
-                        buf = line;
-                        return e;
-                    }
-                    buf = line;
-                } else if (buf.length() > 0) {
-                    buf += line + "\n";
+        flush();
+        ((FileOutputStream) out).getFD().sync();
+        triedToClose = true;
+        super.close();
+        success = true;
+    } finally {
+        if (success) {
+            boolean renamed = tmpFile.renameTo(origFile);
+            if (!renamed) {
+                if (!origFile.delete() || !tmpFile.renameTo(origFile)) {
+                    throw new IOException("Could not rename temporary file " + 
+                            tmpFile + " to " + origFile);
                 }
             }
-        } catch (EOFException eof) {
-            // End of file
+        } else {
+            if (!triedToClose) {
+                IOUtils.closeStream(out);
+            }
+            if (!tmpFile.delete()) {
+                LOG.warn("Unable to delete tmp file {}", tmpFile);
+            }
         }
-        if (buf.length() > 0) {
-            LogEntry e = new Log4JEntry(
-                    src.timestampFromText(dateformat, buf), 
-                    src.getServerId(), buf);
-            buf = "";
-            return e;
-        }
-    } catch (Exception e) {
-        LOG.error("Error reading next entry in file ({}): {}", 
-                src.file, e);
-        return null;
     }
-    return null;
 }

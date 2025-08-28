@@ -1,57 +1,40 @@
 
-    void startMission(DownloadMission mission)
+    private void showError(DownloadMission mission, UserAction action, @StringRes int reason)
     {
-	synchronized (this)
+	StringBuilder request = new StringBuilder(256);
+	request.append(mission.source);
+
+	request.append(" [");
+	if (mission.recoveryInfo != null)
 	{
-	    mission.timestamp = System.currentTimeMillis();
-	    mission.mHandler = mHandler;
-	    mission.maxRetry = mPrefMaxRetry;
-
-	    // create metadata file
-	    while (true)
+	    for (MissionRecoveryInfo recovery : mission.recoveryInfo)
 	    {
-		mission.metadata = new File(mPendingMissionsDir, String.valueOf(mission.timestamp));
-		if (!mission.metadata.isFile() && !mission.metadata.exists())
-		{
-		    try
-		    {
-			if (!mission.metadata.createNewFile())
-			{
-			    throw new RuntimeException("Cant create download metadata file");
-			}
-		    }
-		    catch (IOException e)
-		    {
-			throw new RuntimeException(e);
-		    }
-		    break;
-		}
-		mission.timestamp = System.currentTimeMillis();
-	    }
-
-	    mSelfMissionsControl = true;
-	    mMissionsPending.add(mission);
-
-	    // Before continue, save the metadata in case the internet connection is not available
-	    Utility.writeToFile(mission.metadata, mission);
-
-	    if (mission.storage == null)
-	    {
-		// noting to do here
-		mission.errCode = DownloadMission.ERROR_FILE_CREATION;
-		if (mission.errObject != null)
-		{
-		    mission.errObject = new IOException("DownloadMission.storage == NULL");
-		}
-		return;
-	    }
-
-	    boolean start = !mPrefQueueLimit || getRunningMissionsCount() < 1;
-
-	    if (canDownloadInCurrentNetwork() && start)
-	    {
-		mission.start();
+		request.append(' ')
+		       .append(recovery.toString())
+		       .append(' ');
 	    }
 	}
+	request.append("]");
+
+	String service;
+	try
+	{
+	    service = NewPipe.getServiceByUrl(mission.source).getServiceInfo().getName();
+	}
+	catch (Exception e)
+	{
+	    service = ErrorInfo.SERVICE_NONE;
+	}
+
+	ErrorUtil.createNotification(
+	    mContext,
+	    new ErrorInfo(
+		ErrorInfo.Companion.throwableToStringList(mission.errObject),
+		action,
+		service,
+		request.toString(),
+		reason
+	    )
+	);
     }
 

@@ -1,35 +1,28 @@
-	synchronized private LogEntry readNextEntry() {
-	    try {
-		try {
-		    while (true) {
-			String line = in.readLine();
-			if (line == null) {
-			    break;
-			}
+    @Override
+    int process(SharpStream out, SharpStream... sources) throws IOException {
+        // check if the subtitle is already in srt and copy, this should never happen
+        String format = getArgumentAt(0, null);
+        boolean ignoreEmptyFrames = getArgumentAt(1, "true").equals("true");
 
-			Matcher m = src.timep.matcher(line);
-			if (m.lookingAt()) {
-			    if (buf.length() > 0) {
-				LogEntry e = new Log4JEntry(src.timestampFromText(dateformat, buf), src.getServerId(), buf);
-				buf = line;
-				return e;
-			    }
-			    buf = line;
-			} else if (buf.length() > 0) {
-			    buf += line + "\n";
-			}
-		    }
-		} catch (EOFException eof) {
-		    // ignore, we've simply come to the end of the file
-		}
-		if (buf.length() > 0) {
-		    LogEntry e = new Log4JEntry(src.timestampFromText(dateformat, buf), src.getServerId(), buf);
-		    buf = "";
-		    return e;
-		}
-	    } catch (Exception e) {
-		LOG.error("Error reading next entry in file (" + src.file + "): " + e);
-		return null;
-	    }
-	    return null;
-	}
+        if (format == null || format.equals("ttml")) {
+            SrtFromTtmlWriter writer = new SrtFromTtmlWriter(out, ignoreEmptyFrames);
+
+            try {
+                writer.build(sources[0]);
+            } catch (Exception err) {
+                Log.e(TAG, "subtitle parse failed", err);
+                return err instanceof IOException ? 1 : 8;
+            }
+
+            return OK_RESULT;
+        } else if (format.equals("srt")) {
+            byte[] buffer = new byte[8 * 1024];
+            int read;
+            while ((read = sources[0].read(buffer)) > 0) {
+                out.write(buffer, 0, read);
+            }
+            return OK_RESULT;
+        }
+
+        throw new UnsupportedOperationException("Can't convert this subtitle, unimplemented format: " + format);
+    }

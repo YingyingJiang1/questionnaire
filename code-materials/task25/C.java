@@ -1,27 +1,35 @@
-    public static void drawPlayException(TableElement table, ObjectVO throwableVO) {
-        // 执行失败:输出失败状态
-        table.row("IS-RETURN", "" + false);
-        table.row("IS-EXCEPTION", "" + true);
+	synchronized private LogEntry readNextEntry() {
+	    try {
+		try {
+		    while (true) {
+			String line = in.readLine();
+			if (line == null) {
+			    break;
+			}
 
-        // 执行失败:输出失败异常信息
-        Throwable cause;
-        Throwable t = (Throwable) throwableVO.getObject();
-        if (t instanceof InvocationTargetException) {
-            cause = t.getCause();
-        } else {
-            cause = t;
-        }
-
-        if (throwableVO.needExpand()) {
-            table.row("THROW-EXCEPTION", new ObjectView(cause, throwableVO.expandOrDefault()).draw());
-        } else {
-            StringWriter stringWriter = new StringWriter();
-            PrintWriter printWriter = new PrintWriter(stringWriter);
-            try {
-                cause.printStackTrace(printWriter);
-                table.row("THROW-EXCEPTION", stringWriter.toString());
-            } finally {
-                printWriter.close();
-            }
-        }
-    }
+			Matcher m = src.timep.matcher(line);
+			if (m.lookingAt()) {
+			    if (buf.length() > 0) {
+				LogEntry e = new Log4JEntry(src.timestampFromText(dateformat, buf), src.getServerId(), buf);
+				buf = line;
+				return e;
+			    }
+			    buf = line;
+			} else if (buf.length() > 0) {
+			    buf += line + "\n";
+			}
+		    }
+		} catch (EOFException eof) {
+		    // ignore, we've simply come to the end of the file
+		}
+		if (buf.length() > 0) {
+		    LogEntry e = new Log4JEntry(src.timestampFromText(dateformat, buf), src.getServerId(), buf);
+		    buf = "";
+		    return e;
+		}
+	    } catch (Exception e) {
+		LOG.error("Error reading next entry in file (" + src.file + "): " + e);
+		return null;
+	    }
+	    return null;
+	}

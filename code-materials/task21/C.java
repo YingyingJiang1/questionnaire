@@ -1,48 +1,25 @@
-        void drain() {
-            if (getAndIncrement() != 0) {
-                return;
-            }
+    private static String formatFileSize(long size) {
+        String hrSize;
 
-            int missed = 1;
-            Observer<? super R> downstream = this.downstream;
-            AtomicThrowable errors = this.errors;
-            AtomicReference<SwitchMapMaybeObserver<R>> inner = this.inner;
+        double b = size;
+        double k = size / 1024.0;
+        double m = ((size / 1024.0) / 1024.0);
+        double g = (((size / 1024.0) / 1024.0) / 1024.0);
+        double t = ((((size / 1024.0) / 1024.0) / 1024.0) / 1024.0);
 
-            for (;;) {
+        DecimalFormat dec = new DecimalFormat("0.00");
 
-                for (;;) {
-                    if (cancelled) {
-                        return;
-                    }
-
-                    if (errors.get() != null) {
-                        if (!delayErrors) {
-                            errors.tryTerminateConsumer(downstream);
-                            return;
-                        }
-                    }
-
-                    boolean d = done;
-                    SwitchMapMaybeObserver<R> current = inner.get();
-                    boolean empty = current == null;
-
-                    if (d && empty) {
-                        errors.tryTerminateConsumer(downstream);
-                        return;
-                    }
-
-                    if (empty || current.item == null) {
-                        break;
-                    }
-
-                    inner.compareAndSet(current, null);
-
-                    downstream.onNext(current.item);
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+        if (t > 1) {
+            hrSize = dec.format(t).concat(" TB");
+        } else if (g > 1) {
+            hrSize = dec.format(g).concat(" GB");
+        } else if (m > 1) {
+            hrSize = dec.format(m).concat(" MB");
+        } else if (k > 1) {
+            hrSize = dec.format(k).concat(" KB");
+        } else {
+            hrSize = dec.format(b).concat(" Bytes");
         }
+
+        return hrSize;
+    }

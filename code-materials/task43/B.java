@@ -1,11 +1,12 @@
         @Override
         public void close()throws IOException {
             boolean triedToClose = false, success = false;
-
             try {
                 flush();
                 ((FileOutputStream) out).getFD().sync();
+
                 triedToClose = true;
+
                 super.close();
                 success = true;
             } finally {
@@ -15,15 +16,12 @@
                         // an FD
                         IOUtils.closeStream(out);
                     }
-
                     // close wasn't successful, try to delete the tmp file
                     if (!tmpFile.delete()) {
                         LOG.warn("Unable to delete tmp file {}", tmpFile);
                     }
-                }
-                else {
+                } else {
                     boolean renamed = tmpFile.renameTo(origFile);
-
                     if (!renamed && (!origFile.delete() || !tmpFile.renameTo(origFile))) {
                         throw new IOException("Could not rename temporary file " + tmpFile + " to " + origFile);
                     }

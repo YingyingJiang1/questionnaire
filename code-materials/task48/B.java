@@ -1,7 +1,9 @@
 @SuppressWarnings("unchecked") void remove(CacheDisposable<T> consumer) {
      while (true) {
           CacheDisposable<T>[] current = observers.get();
+          
           int n = current.length;
+          
           if (n == 0) {
                return;
           }
@@ -15,6 +17,7 @@
           if (j < 0) {
                return;
           }
+          
           CacheDisposable<T>[] next;
 
           if (n == 1) {
@@ -22,8 +25,10 @@
           } else {
                next = new CacheDisposable[n - 1];
                System.arraycopy(current, 0, next, 0, j);
+               
                System.arraycopy(current, j + 1, next, j, n - j - 1);
           }
+
           if (observers.compareAndSet(current, next)) {
                return;
           }

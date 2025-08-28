@@ -4,16 +4,13 @@
         }
         // try to load from special path
         if (ProfilerAction.load.toString().equals(action)) {
-            profiler = 
-            AsyncProfiler.getInstance(this.actionArg);
+            profiler = AsyncProfiler.getInstance(this.actionArg);
         }
         if (libPath == null) {
             if (OSUtils.isLinux() || OSUtils.isMac()) {
-                throw new IllegalStateException(
-                "Can not find libasyncProfiler so, please check the arthas directory.");
+                throw new IllegalStateException("Can not find libasyncProfiler so, please check the arthas directory.");
             } else {
-                throw new IllegalStateException(
-                "Current OS do not support AsyncProfiler, Only support Linux/Mac.");
+                throw new IllegalStateException("Current OS do not support AsyncProfiler, Only support Linux/Mac.");
             }
         } else {
             // load from arthas directory
@@ -24,21 +21,16 @@
                 File tmpLibFile = File.createTempFile(VmTool.JNI_LIBRARY_NAME, null);
                 tmpLibOutputStream = new FileOutputStream(tmpLibFile);
                 libInputStream = new FileInputStream(libPath);
-                IOUtils.copy(libInputStream, 
-                tmpLibOutputStream);
-
+                IOUtils.copy(libInputStream, tmpLibOutputStream);
                 libPath = tmpLibFile.getAbsolutePath();
                 logger.debug("copy {} to {}", libPath, tmpLibFile);
             } catch (Throwable e) {
-                logger.error("try to copy lib error! libPath: {}", 
-                libPath, e);
+                logger.error("try to copy lib error! libPath: {}", libPath, e);
             } finally {
                 IOUtils.close(libInputStream);
                 IOUtils.close(tmpLibOutputStream);
             }
-            profiler = 
-            AsyncProfiler.getInstance(libPath);
+            profiler = AsyncProfiler.getInstance(libPath);
         } 
-
         return profiler;
     }

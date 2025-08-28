@@ -5,7 +5,6 @@
         String line = lines[i];
         if (line.toLowerCase().startsWith(headerName.toLowerCase())) {
           StringBuilder value = new StringBuilder(line.substring(headerName.length()).trim());
-
           // Handle multi-line headers
           for (int j = i + 1; j < lines.length; j++) {
             if (lines[j].startsWith(" ") || lines[j].startsWith("\t")) {

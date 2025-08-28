@@ -6,19 +6,17 @@
              double g = (((size / 1024.0) / 1024.0) / 1024.0);
              double t = ((((size / 1024.0) / 1024.0) / 1024.0) / 1024.0);
              DecimalFormat dec = new DecimalFormat("0.00");
+
              if (t > 1) {
               hrSize = dec.format(t).concat(" TB");
-             } 
-             else {
+             } else {
               if (g <= 1) {
                if (m > 1) {
                 hrSize = dec.format(m).concat(" MB");
-               } 
-               else {
+               } else {
                 if (k > 1) {
                  hrSize = dec.format(k).concat(" KB");
-                } 
-                else {
+                } else {
                  hrSize = dec.format(b).concat(" Bytes");
                 }
                }
@@ -26,5 +24,6 @@
                hrSize = dec.format(g).concat(" GB");
               } 
              }
+
              return hrSize;
             }

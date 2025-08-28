@@ -1,6 +1,5 @@
     public static Map<String, String> toStringMap(Map<String, Object> input, boolean stringEscape) {
-        Map<String, String> output = 
-        new HashMap<>(input.size());
+        Map<String, String> output = new HashMap<>(input.size());
         for (Map.Entry<String, Object> entry : input.entrySet()) {
             String key = entry.getKey();
             Object obj = entry.getValue();
@@ -15,8 +14,7 @@
                     str = geo.getLongitude() + "," + geo.getLatitude();
                 } else {
                     if (obj instanceof String) {
-                        if (stringEscape) 
-                        { 
+                        if (stringEscape) {
                             str = escape((String) obj); 
                         } else {
                             str = (String) obj; 
@@ -28,7 +26,9 @@
             }else {
                 str = SafeEncoder.encode((byte[]) obj);
             } 
+
             output.put(key, str);
         }
+
         return output;
     }

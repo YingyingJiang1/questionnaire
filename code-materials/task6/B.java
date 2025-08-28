@@ -17,13 +17,11 @@
         }
         boolean d = done;
         SwitchMapMaybeObserver<R> current = inner.get();
-
         boolean empty = current == null;
         if (d && empty) {
           errors.tryTerminateConsumer(downstream);
           return;
         }
-
         if (empty) {
           break;
         }

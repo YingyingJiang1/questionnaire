@@ -2,7 +2,6 @@
         String headerName) {
             try {
                 String[] lines = emlContent.split("\r?\n");
-
                 for (int i = 0; i < lines.length; i++) {
                     String line = lines[i];
                     if (line.toLowerCase().startsWith(headerName.toLowerCase())) {
@@ -12,7 +11,6 @@
                             if (lines[j].startsWith(" ") || lines[j].startsWith("\t")) {
                                 value.append(" ").append(lines[j].trim());
                             } else {
-
                                 break;
                             }
                         }
@@ -22,7 +20,6 @@
                     }
 
                     if (line.trim().isEmpty()) {
-
                         break;
                     }
                 }

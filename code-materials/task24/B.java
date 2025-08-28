@@ -5,13 +5,14 @@
              int missed = 1;
              Observer<? super R> downstream = this.downstream;
              AtomicThrowable errors = this.errors;
+
              AtomicReference<SwitchMapMaybeObserver<R>> inner = this.inner;
+
              for (;;) {
               for (;;) {
                if (cancelled) {
                 return;
                }
-
                if (errors.get() != null && !delayErrors) {
                 errors.tryTerminateConsumer(downstream);
                 return;
@@ -30,11 +31,10 @@
                inner.compareAndSet(current, null);
                downstream.onNext(current.item);
               }
-
               missed = addAndGet(-missed);
+
               if (missed == 0) {
                break;
               }
              }
-
             }

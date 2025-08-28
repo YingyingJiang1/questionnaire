@@ -9,7 +9,6 @@
         AtomicReference<SwitchMapMaybeObserver<R>> inner = this.inner;
         while (true) {
 
-
             while (true) {
                 if (cancelled) 
                 {
@@ -31,14 +30,13 @@
                     break;
                 }
                 inner.compareAndSet(current, null);
+
                 downstream.onNext(current.item);
             }
             missed = addAndGet(-missed);
-
             if (missed == 0) 
             {
                 break;
             }
         }
-
     }

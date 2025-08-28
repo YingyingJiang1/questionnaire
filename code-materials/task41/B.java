@@ -1,9 +1,7 @@
         @Override
         public void onBroadcastReceived(final Intent intent) {
             super.onBroadcastReceived(intent);
-
             if (Intent.ACTION_CONFIGURATION_CHANGED.equals(intent.getAction())) {
-
                 // Close it because when changing orientation from portrait
                 // (in fullscreen mode) the size of queue layout can be larger than the screen size
                 closeItemsList();
@@ -14,8 +12,7 @@
                     if (!fragmentIsVisible) {
                         onFragmentStopped();
                     }
-                } 
-                else {
+                } else {
                     if (!(VideoDetailFragment.ACTION_VIDEO_FRAGMENT_STOPPED.equals(intent.getAction()))) {
                         if (VideoDetailFragment.ACTION_VIDEO_FRAGMENT_RESUMED.equals(intent.getAction())) {
                             // Restore video source when user returns to the fragment

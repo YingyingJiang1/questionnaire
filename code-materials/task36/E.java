@@ -1,37 +1,36 @@
 
-    public void run() {
+    private synchronized LogEntry readNextEntry() {
         try {
-            while (!stopped) {
-                try {
-                    select();
-                    processAcceptedConnections();
-                    processInterestOpsUpdateRequests();
-                } catch (RuntimeException e) {
-                    LOG.warn("Ignoring unexpected runtime exception", e);
-                } catch (Exception e) {
-                    LOG.warn("Ignoring unexpected exception", e);
-                }
-            }
+            try {
+                while (true) {
+                    String line = in.readLine();
+                    if (line == null) {
+                        break;
+                    }
 
-            // Close connections still pending on the selector. Any others
-            // with in-flight work, let drain out of the work queue.
-            for (SelectionKey key : selector.keys()) {
-                NIOServerCnxn cnxn = (NIOServerCnxn) key.attachment();
-                if (cnxn.isSelectable()) {
-                    cnxn.close(ServerCnxn.DisconnectReason.SERVER_SHUTDOWN);
+                    Matcher m = src.timep.matcher(line);
+                    if (m.lookingAt()) {
+                        if (buf.length() > 0) {
+                            LogEntry e = new Log4JEntry(src.timestampFromText(dateformat, buf), src.getServerId(), buf);
+                            buf = line;
+                            return e;
+                        }
+                        buf = line;
+                    } else if (buf.length() > 0) {
+                        buf += line + "\n";
+                    }
                 }
-                cleanupSelectionKey(key);
+            } catch (EOFException eof) {
+                // ignore, we've simply come to the end of the file
             }
-            SocketChannel accepted;
-            while ((accepted = acceptedQueue.poll()) != null) {
-                fastCloseSock(accepted);
+            if (buf.length() > 0) {
+                LogEntry e = new Log4JEntry(src.timestampFromText(dateformat, buf), src.getServerId(), buf);
+                buf = "";
+                return e;
             }
-            updateQueue.clear();
-        } finally {
-            closeSelector();
-            // This will wake up the accept thread and the other selector
-            // threads, and tell the worker thread pool to begin shutdown.
-            NIOServerCnxnFactory.this.stop();
-            LOG.info("selector thread exited run method");
+        } catch (Exception e) {
+            LOG.error("Error reading next entry in file (" + src.file + "): " + e);
+            return null;
         }
+        return null;
     }

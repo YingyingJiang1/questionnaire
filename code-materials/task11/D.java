@@ -1,38 +1,41 @@
 
 @Override
-public void addParams(CommandArguments args) {
-    if (retentionPeriod != null) {
-        args.add(RETENTION).add(toByteArray(retentionPeriod));
+public Map.Entry<T, ProfilingInfo> build(Object data) {
+    List list = (List) data;
+    if (list == null || list.isEmpty()) {
+        return null;
     }
 
-    if (encoding != null) {
-        args.add(ENCODING).add(encoding);
-    }
+    if (list.get(0) instanceof KeyValue) {
+        Object resultsData = null;
+        Object profileData = null;
 
-    if (chunkSize != null) {
-        args.add(CHUNK_SIZE).add(toByteArray(chunkSize));
-    }
-
-    if (duplicatePolicy != null) {
-        args.add(DUPLICATE_POLICY).add(duplicatePolicy);
-    }
-
-    if (duplicatePolicy != null) {
-        args.add(DUPLICATE_POLICY).add(duplicatePolicy);
-    }
-
-    if (onDuplicate != null) {
-        args.add(ON_DUPLICATE).add(onDuplicate);
-    }
-
-    if (ignore) {
-        args.add(IGNORE).add(ignoreMaxTimediff).add(ignoreMaxValDiff);
-    }
-
-    if (labels != null) {
-        args.add(LABELS);
-        for (Map.Entry<String, String> entry : labels.entrySet()) {
-            args.add(entry.getKey()).add(entry.getValue());
+        for (KeyValue keyValue : (List<KeyValue>) data) {
+            String keyStr = BuilderFactory.STRING.build(keyValue.getKey());
+            switch (keyStr) {
+                case PROFILE_STR_REDIS7:
+                case PROFILE_STR_REDIS8:
+                    profileData = keyValue.getValue();
+                    break;
+                case RESULTS_STR_REDIS7:
+                    resultsData = data;
+                    break;
+                case RESULTS_STR_REDIS8:
+                    resultsData = keyValue.getValue();
+                    break;
+            }
         }
+
+        assert resultsData != null : "Could not detect Results data.";
+        assert profileData != null : "Could not detect Profile data.";
+        return KeyValue.of(
+            resultsBuilder.build(resultsData),
+            ProfilingInfo.PROFILING_INFO_BUILDER.build(profileData)
+        );
     }
+
+    return KeyValue.of(
+        resultsBuilder.build(list.get(0)),
+        ProfilingInfo.PROFILING_INFO_BUILDER.build(list.get(1))
+    );
 }

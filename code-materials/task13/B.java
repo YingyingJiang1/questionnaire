@@ -6,6 +6,7 @@
                     if (line == null) {
                         break;
                     }
+
                     Matcher m = src.timep.matcher(line);
                     if (!(m.lookingAt())) {
                         if (buf.length() > 0) {
@@ -13,10 +14,8 @@
                         }
                     } else {
                         if (buf.length() > 0) {
-                            LogEntry e = new Log4JEntry(src.timestampFromText(dateformat, 
-                            buf), src.getServerId(), buf);
+                            LogEntry e = new Log4JEntry(src.timestampFromText(dateformat, buf), src.getServerId(), buf);
                             buf = line;
-
                             return e;
                         }
                         buf = line;
@@ -27,10 +26,8 @@
             // ignore, we've simply come to the end of the file
             }
             if (buf.length() > 0) {
-                LogEntry e = new Log4JEntry(src.timestampFromText(dateformat, 
-                buf), src.getServerId(), buf);
+                LogEntry e = new Log4JEntry(src.timestampFromText(dateformat, buf), src.getServerId(), buf);
                 buf = "";
-
                 return e;
             }
         } catch (Exception e) {

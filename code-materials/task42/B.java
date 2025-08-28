@@ -3,6 +3,7 @@
         @StringRes int reason) {
             StringBuilder request = new StringBuilder(256);
             request.append(mission.source);
+
             request.append(" [");
 
             if (mission.recoveryInfo != null) {
@@ -11,7 +12,9 @@
                     request.append(' ').append(recovery.toString()).append(' ');
                 }
             }
+
             request.append("]");
+
             String service;
 
             try {

@@ -6,7 +6,6 @@
         Observer<? super R> downstream = this.downstream;
         AtomicThrowable errors = this.errors;
         AtomicReference<SwitchMapMaybeObserver<R>> inner = this.inner;
-
         for (;;) {
             for (;;) {
                 if (cancelled) {
@@ -17,6 +16,7 @@
                     return;
                 }
                 boolean d = done;
+
                 SwitchMapMaybeObserver<R> current = inner.get();
                 boolean empty = current == null;
                 if (d && empty) {

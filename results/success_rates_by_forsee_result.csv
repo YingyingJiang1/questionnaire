@@ -1,0 +1,4 @@
+﻿Condition,EGSI Success Rate (%),Total Samples,EGSI Count,Original Count,Indistinguishable Count
+总成功率,37.5,24,9,13,2
+forsee = Success,50.0,4,2,1,1
+forsee = Failure,35.0,20,7,12,1

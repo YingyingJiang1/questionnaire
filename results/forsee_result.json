@@ -28,18 +28,18 @@
         "claude-3.7-sonnet": "Failure-Modification"
     },
     "task5": {
-        "egsi": "Success",
+        "egsi": "Failure-Modification",
         "codebuff": "Success",
-        "deepseek-r1-0528--free": "Failure-Modification",
-        "gpt-4.1": "Failure-Modification",
+        "deepseek-r1-0528--free": "Success",
+        "gpt-4.1": "Success",
         "claude-3.7-sonnet": "Failure-Modification"
     },
     "task6": {
-        "egsi": "Success",
-        "codebuff": "Success",
+        "egsi": "Failure-Modification",
+        "codebuff": "Failure-Modification",
         "deepseek-r1-0528--free": "Failure-Modification",
-        "gpt-4.1": "Failure-Modification",
-        "claude-3.7-sonnet": "Failure-Modification"
+        "gpt-4.1": "Success",
+        "claude-3.7-sonnet": "Success"
     },
     "task7": {
         "egsi": "Success",
@@ -49,14 +49,14 @@
         "claude-3.7-sonnet": "Failure-Modification"
     },
     "task8": {
-        "egsi": "Failure-Modification",
+        "egsi": "Success",
         "codebuff": "Success",
-        "deepseek-r1-0528--free": "Failure-Modification",
-        "gpt-4.1": "Failure-Modification",
-        "claude-3.7-sonnet": "Success"
+        "deepseek-r1-0528--free": "Success",
+        "gpt-4.1": "Success",
+        "claude-3.7-sonnet": "Failure-Modification"
     },
     "task9": {
-        "egsi": "Failure-Modification",
+        "egsi": "Success",
         "codebuff": "Success",
         "deepseek-r1-0528--free": "Failure-Modification",
         "gpt-4.1": "Success",
@@ -91,7 +91,7 @@
         "claude-3.7-sonnet": "Failure-Modification"
     },
     "task14": {
-        "egsi": "Success",
+        "egsi": "Failure-Modification",
         "codebuff": "Success",
         "deepseek-r1-0528--free": "Failure-Modification",
         "gpt-4.1": "Failure-Modification",
@@ -101,13 +101,13 @@
         "egsi": "Failure-Modification",
         "codebuff": "Failure-Modification",
         "deepseek-r1-0528--free": "Failure-Modification",
-        "gpt-4.1": "Failure-Modification",
+        "gpt-4.1": "Success",
         "claude-3.7-sonnet": "Failure-Modification"
     },
     "task16": {
         "egsi": "Failure-Modification",
         "codebuff": "Failure-Modification",
-        "deepseek-r1-0528--free": "Failure-Modification",
+        "deepseek-r1-0528--free": "Success",
         "gpt-4.1": "Failure-Modification",
         "claude-3.7-sonnet": "Failure-Modification"
     },
@@ -119,7 +119,7 @@
         "claude-3.7-sonnet": "Failure-Modification"
     },
     "task18": {
-        "egsi": "Success",
+        "egsi": "Failure-Modification",
         "codebuff": "Success",
         "deepseek-r1-0528--free": "Failure-Modification",
         "gpt-4.1": "Failure-Modification",
@@ -238,24 +238,24 @@
         "claude-3.7-sonnet": "Failure-Modification"
     },
     "task35": {
-        "egsi": "Success",
+        "egsi": "Failure-Modification",
         "codebuff": "Failure-Modification",
         "deepseek-r1-0528--free": "Failure-Modification",
-        "gpt-4.1": "Success",
-        "claude-3.7-sonnet": "Failure-Modification"
+        "gpt-4.1": "Failure-Modification",
+        "claude-3.7-sonnet": "Success"
     },
     "task36": {
         "egsi": "Failure-Modification",
-        "codebuff": "Success",
+        "codebuff": "Failure-Modification",
         "deepseek-r1-0528--free": "Failure-Modification",
         "gpt-4.1": "Failure-Modification",
         "claude-3.7-sonnet": "Failure-Modification"
     },
     "task37": {
-        "egsi": "Success",
+        "egsi": "Failure-Modification",
         "codebuff": "Failure-Modification",
         "deepseek-r1-0528--free": "Failure-Modification",
-        "gpt-4.1": "Success",
+        "gpt-4.1": "Failure-Modification",
         "claude-3.7-sonnet": "Failure-Modification"
     },
     "task38": {
@@ -295,8 +295,8 @@
     },
     "task43": {
         "egsi": "Failure-Modification",
-        "codebuff": "Success",
-        "deepseek-r1-0528--free": "Success",
+        "codebuff": "Failure-Modification",
+        "deepseek-r1-0528--free": "Failure-Modification",
         "gpt-4.1": "Failure-Modification",
         "claude-3.7-sonnet": "Failure-Modification"
     },
@@ -326,7 +326,7 @@
         "codebuff": "Failure-Modification",
         "deepseek-r1-0528--free": "Failure-Modification",
         "gpt-4.1": "Success",
-        "claude-3.7-sonnet": "Failure-Modification"
+        "claude-3.7-sonnet": "Success"
     },
     "task48": {
         "egsi": "Success",
